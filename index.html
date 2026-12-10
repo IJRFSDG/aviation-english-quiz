@@ -2604,6 +2604,29 @@ html { zoom: clamp(0.85, calc(100vw / 375px), 1.18); }
 </style>
 </head>
 <body>
+<div id="pwlock" style="position:fixed;inset:0;z-index:2147483647;background:#0f1319;display:flex;align-items:center;justify-content:center;flex-direction:column;font-family:system-ui,-apple-system,sans-serif;color:#e8edf4;">
+  <div style="font-size:20px;font-weight:600;margin-bottom:8px;">民航维修英语刷题</div>
+  <div style="color:#8b95a3;font-size:14px;margin-bottom:16px;">请输入访问口令</div>
+  <input id="pwinput" type="password" placeholder="口令" autocomplete="off" style="width:240px;padding:12px 14px;border-radius:10px;border:1px solid #2a3442;background:#171c24;color:#e8edf4;font-size:16px;outline:none;box-sizing:border-box;">
+  <div id="pwerr" style="color:#ff6b6b;font-size:13px;height:18px;margin-top:8px;"></div>
+  <button id="pwbtn" type="button" style="margin-top:12px;width:240px;padding:12px;border:none;border-radius:10px;background:#0b6bcb;color:#fff;font-size:16px;cursor:pointer;">进入</button>
+</div>
+<script>
+(function(){
+  var PW='MVQ2026';
+  var box=document.getElementById('pwlock');
+  try{ if(sessionStorage.getItem('mvq_ok')==='1'){ box.remove(); return; } }catch(e){}
+  function tryOpen(){
+    var v=(document.getElementById('pwinput').value||'').trim();
+    if(v===PW){ try{sessionStorage.setItem('mvq_ok','1');}catch(e){} box.remove(); }
+    else{ document.getElementById('pwerr').textContent='口令不对，请重试'; }
+  }
+  document.getElementById('pwbtn').addEventListener('click',tryOpen);
+  document.getElementById('pwinput').addEventListener('keydown',function(e){ if(e.key==='Enter') tryOpen(); });
+  document.getElementById('pwinput').focus();
+})();
+</script>
+
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="ic-tabler-pencil-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/></symbol>
 <symbol id="ic-tabler-bookmark-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4"/></symbol>
 <symbol id="ic-tabler-chart-bar-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6"/><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10"/><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14"/><path d="M4 20h14"/></symbol>
