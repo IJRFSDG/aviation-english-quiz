@@ -3,211 +3,1024 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="dsh-design" content="web">
-<meta name="theme-color" content="#0E0E10">
-<title>练习 · 维修英语</title>
-<link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="app.css">
+<meta name="theme-color" content="#0b6bcb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="维修英语刷题">
+<meta name="format-detection" content="telephone=no">
+<title>民航维修英语等级测试 · 刷题</title>
+<style>
+  :root{
+    --bg:#f2f4f7; --card:#ffffff; --fg:#14181f; --fg2:#5b6675; --fg3:#8b95a3;
+    --line:#e3e8ef; --brand:#0b6bcb; --brand-soft:#e7f0fb;
+    --ok:#0f9d58; --ok-soft:#e6f6ec; --bad:#e5484d; --bad-soft:#fdeaea;
+    --warn:#b26a00; --warn-soft:#fff4e0;
+    --shadow:0 1px 2px rgba(16,24,40,.06),0 6px 18px rgba(16,24,40,.06);
+    --r:14px; --fs:17px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1319; --card:#171c24; --fg:#e8edf4; --fg2:#a3aebd; --fg3:#76818f;
+      --line:#242c37; --brand:#4c9dff; --brand-soft:#16273c;
+      --ok:#3ddc84; --ok-soft:#14301f; --bad:#ff6b6b; --bad-soft:#341a1c;
+      --warn:#ffb454; --warn-soft:#33260f;
+      --shadow:0 1px 2px rgba(0,0,0,.4);
+    }
+  }
+  html.dark{
+    --bg:#0f1319; --card:#171c24; --fg:#e8edf4; --fg2:#a3aebd; --fg3:#76818f;
+    --line:#242c37; --brand:#4c9dff; --brand-soft:#16273c;
+    --ok:#3ddc84; --ok-soft:#14301f; --bad:#ff6b6b; --bad-soft:#341a1c;
+    --warn:#ffb454; --warn-soft:#33260f;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+  html.light{
+    --bg:#f2f4f7; --card:#ffffff; --fg:#14181f; --fg2:#5b6675; --fg3:#8b95a3;
+    --line:#e3e8ef; --brand:#0b6bcb; --brand-soft:#e7f0fb;
+    --ok:#0f9d58; --ok-soft:#e6f6ec; --bad:#e5484d; --bad-soft:#fdeaea;
+    --warn:#b26a00; --warn-soft:#fff4e0;
+    --shadow:0 1px 2px rgba(16,24,40,.06),0 6px 18px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,sans-serif;
+    font-size:var(--fs); line-height:1.55;
+    overscroll-behavior-y:contain; -webkit-text-size-adjust:100%;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  .app{max-width:640px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky;top:0;z-index:30;background:var(--card);
+    border-bottom:1px solid var(--line);
+    padding:calc(8px + env(safe-area-inset-top)) 14px 8px;
+  }
+  .hrow{display:flex;align-items:center;gap:8px}
+  .hrow .title{font-size:14px;font-weight:650;letter-spacing:.2px;flex:1;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .iconbtn{
+    width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+    color:var(--fg2);font-size:17px;flex:0 0 auto;
+  }
+  .iconbtn:active{background:var(--line)}
+  .metaline{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12.5px;color:var(--fg2)}
+  .bar{flex:1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;background:var(--brand);border-radius:99px;transition:width .25s}
+  .acctag{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  /* ---------- card ---------- */
+  main{flex:1;padding:14px 14px 6px}
+  .card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 16px 18px}
+  .qmeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .chip{font-size:11.5px;line-height:1.6;padding:1px 8px;border-radius:99px;background:var(--brand-soft);color:var(--brand);font-weight:600;white-space:nowrap}
+  .chip.gray{background:var(--line);color:var(--fg2)}
+  .chip.warn{background:var(--warn-soft);color:var(--warn)}
+  .chip.ok{background:var(--ok-soft);color:var(--ok)}
+  .chip.bad{background:var(--bad-soft);color:var(--bad)}
+  .chip.speak{display:inline-flex;align-items:center;gap:4px;background:var(--bg);color:var(--fg2);border:0;cursor:pointer}
+  .chip.speak:active,.chip.speak.speaking{background:var(--brand-soft);color:var(--brand)}
+  .chip[hidden]{display:none}
+  .num{font-size:12.5px;color:var(--fg3);font-variant-numeric:tabular-nums;margin-right:auto}
+  .stem{font-size:calc(var(--fs) + 1px);line-height:1.62;font-weight:500;letter-spacing:.2px;word-break:break-word}
+  .stem.en{font-family:"Iowan Old Style",Georgia,"Times New Roman",serif;font-size:calc(var(--fs) + 2px)}
+  .note{margin-top:8px;font-size:12.5px;color:var(--warn);background:var(--warn-soft);border-radius:10px;padding:6px 10px}
+
+  /* ---------- options ---------- */
+  .opts{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+  .opt{
+    display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;
+    background:var(--card);border:1.5px solid var(--line);border-radius:12px;
+    padding:12px 13px;transition:border-color .15s,background .15s,transform .06s;
+    min-height:48px;
+  }
+  .opt:active{transform:scale(.995)}
+  .opt .key{
+    flex:0 0 auto;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+    background:var(--bg);color:var(--fg2);font-size:13px;font-weight:700;margin-top:1px;
+  }
+  .opt .txt{flex:1;word-break:break-word}
+  .opt.en .txt{font-family:"Iowan Old Style",Georgia,"Times New Roman",serif;font-size:calc(var(--fs) + .5px)}
+  .opt .spk{
+    flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+    background:var(--bg);color:var(--fg3);font-size:14px;margin-top:-1px;cursor:pointer;
+  }
+  .opt .spk:active,.opt .spk.speaking{background:var(--brand-soft);color:var(--brand)}
+  .opt.chosen{border-color:var(--brand)}
+  .opt.right{border-color:var(--ok);background:var(--ok-soft)}
+  .opt.right .key{background:var(--ok);color:#fff}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .opt.wrong .key{background:var(--bad);color:#fff}
+  .opt.dim{opacity:.62}
+  .opt[disabled]{cursor:default}
+
+  /* ---------- feedback ---------- */
+  .fb{margin-top:14px;border-radius:12px;padding:11px 13px;font-size:14.5px;display:none}
+  .fb.show{display:block;animation:pop .18s ease-out}
+  @keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .fb.good{background:var(--ok-soft);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 30%,transparent)}
+  .fb.bad{background:var(--bad-soft);color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 30%,transparent)}
+  .fb b{font-weight:700}
+  .fb .ans{color:inherit;opacity:.95;display:block;margin-top:3px;font-weight:500;font-size:14px}
+
+  /* ---------- bottom bar ---------- */
+  nav{
+    position:sticky;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);
+    display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  }
+  .navbtn{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    height:46px;border-radius:12px;color:var(--fg2);font-size:11.5px;
+  }
+  .navbtn .g{font-size:17px;line-height:1}
+  .navbtn:active{background:var(--line)}
+  .navbtn.primary{background:var(--brand);color:#fff;flex:1.35;font-weight:600}
+  .navbtn.primary:active{filter:brightness(.95)}
+  .navbtn.on{color:var(--brand)}
+
+  /* ---------- sheets ---------- */
+  .mask{position:fixed;inset:0;background:rgba(9,13,19,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+  .mask.show{opacity:1;pointer-events:auto}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--card);
+    border-radius:18px 18px 0 0;transform:translateY(102%);transition:transform .26s cubic-bezier(.3,.9,.3,1);
+    max-height:86vh;overflow:auto;padding:8px 16px calc(18px + env(safe-area-inset-bottom));
+    box-shadow:0 -8px 30px rgba(0,0,0,.18);
+  }
+  .sheet.show{transform:none}
+  .sheet .grab{width:38px;height:4px;border-radius:99px;background:var(--line);margin:6px auto 12px}
+  .sheet h3{margin:2px 0 12px;font-size:15px}
+  .list{display:flex;flex-direction:column;gap:2px}
+  .item{display:flex;align-items:center;gap:10px;padding:12px 4px;border-radius:10px;width:100%;text-align:left}
+  .item:active{background:var(--bg)}
+  .item .t{flex:1;font-size:15px}
+  .item .d{font-size:12px;color:var(--fg3)}
+  .item .r{font-size:13px;color:var(--fg3)}
+  .item.cur .t{color:var(--brand);font-weight:650}
+  .row{display:flex;align-items:center;gap:12px;padding:12px 4px}
+  .row .t{flex:1;font-size:15px}
+  .row .d{font-size:12px;color:var(--fg3);margin-top:2px}
+  .sw{width:46px;height:28px;border-radius:99px;background:var(--line);position:relative;flex:0 0 auto;transition:background .18s}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s}
+  .sw.on{background:var(--brand)}
+  .sw.on::after{transform:translateX(18px)}
+  .stepper{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+  .stepper button{width:34px;height:34px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-size:17px;color:var(--fg)}
+  .stepper span{min-width:34px;text-align:center;font-variant-numeric:tabular-nums;font-size:14px;color:var(--fg2)}
+  .field{display:flex;gap:8px;margin:6px 0 14px}
+  .field input{
+    flex:1;height:44px;border-radius:11px;border:1.5px solid var(--line);background:var(--bg);
+    color:var(--fg);padding:0 12px;font-size:16px;outline:none;
+  }
+  .field input:focus{border-color:var(--brand)}
+  .btn{height:44px;padding:0 16px;border-radius:11px;background:var(--brand);color:#fff;font-weight:650;font-size:15px;display:grid;place-items:center}
+  .btn.ghost{background:var(--bg);color:var(--fg)}
+  .btn.danger{background:var(--bad-soft);color:var(--bad)}
+  .btn:active{filter:brightness(.96)}
+  .statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 14px}
+  .stat{background:var(--bg);border-radius:12px;padding:11px 10px;text-align:center}
+  .stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums;line-height:1.3}
+  .stat span{font-size:11.5px;color:var(--fg3)}
+  .empty{text-align:center;color:var(--fg3);padding:46px 20px;font-size:14.5px;line-height:1.9}
+  .empty .big{font-size:34px;display:block;margin-bottom:8px}
+  .srch{max-height:46vh;overflow:auto;margin-top:4px}
+  .srch .item .t{font-size:14px}
+  .toast{
+    position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);
+    background:rgba(20,24,31,.92);color:#fff;font-size:13.5px;padding:9px 15px;border-radius:99px;
+    z-index:60;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;max-width:80vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (min-width:480px){ .app{border-left:1px solid var(--line);border-right:1px solid var(--line)} }
+  #selftest{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;padding:12px;color:var(--fg)}
+</style>
 </head>
 <body>
-<main class="mp-page">
-  <section class="hero">
-    <div class="hero-top">
-      <span class="hero-kicker">今日目标</span>
-      <span class="streak">
-        <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-flame-outline"></use></svg>
-        <span id="streakText">连续 6 天</span>
-      </span>
+<div id="pwlock" style="position:fixed;inset:0;z-index:2147483647;background:#0f1319;display:flex;align-items:center;justify-content:center;flex-direction:column;font-family:system-ui,-apple-system,sans-serif;color:#e8edf4;">
+  <div style="font-size:20px;font-weight:600;margin-bottom:8px;">民航维修英语刷题</div>
+  <div style="color:#8b95a3;font-size:14px;margin-bottom:16px;">请输入访问口令</div>
+  <input id="pwinput" type="password" placeholder="口令" autocomplete="off" style="width:240px;padding:12px 14px;border-radius:10px;border:1px solid #2a3442;background:#171c24;color:#e8edf4;font-size:16px;outline:none;box-sizing:border-box;">
+  <div id="pwerr" style="color:#ff6b6b;font-size:13px;height:18px;margin-top:8px;"></div>
+  <button id="pwbtn" type="button" style="margin-top:12px;width:240px;padding:12px;border:none;border-radius:10px;background:#0b6bcb;color:#fff;font-size:16px;cursor:pointer;">进入</button>
+</div>
+<script>
+(function(){
+  var PW='MVQ2026';
+  var box=document.getElementById('pwlock');
+  try{ if(sessionStorage.getItem('mvq_ok')==='1'){ box.remove(); return; } }catch(e){}
+  function tryOpen(){
+    var v=(document.getElementById('pwinput').value||'').trim();
+    if(v===PW){ try{sessionStorage.setItem('mvq_ok','1');}catch(e){} box.remove(); }
+    else{ document.getElementById('pwerr').textContent='口令不对，请重试'; }
+  }
+  document.getElementById('pwbtn').addEventListener('click',tryOpen);
+  document.getElementById('pwinput').addEventListener('keydown',function(e){ if(e.key==='Enter') tryOpen(); });
+  document.getElementById('pwinput').focus();
+})();
+</script>
+
+<div class="app">
+  <header>
+    <div class="hrow">
+      <button class="iconbtn" id="btnMode" aria-label="练习模式">☰</button>
+      <div class="title" id="hTitle">民航维修英语刷题</div>
+      <button class="iconbtn" id="btnSearch" aria-label="搜索">🔍</button>
+      <button class="iconbtn" id="btnStats" aria-label="统计">📊</button>
+      <button class="iconbtn" id="btnSet" aria-label="设置">⚙</button>
     </div>
-    <div class="hero-mid">
-      <div>
-        <div class="hero-num"><b id="todayDone">28</b><span>/ <span id="todayGoal">40</span> 题</span></div>
-        <p class="hero-note" id="todayNote">还差 12 题完成今日目标</p>
+    <div class="metaline">
+      <span class="acctag" id="hPos">—</span>
+      <div class="bar"><i id="hBar"></i></div>
+      <span class="acctag" id="hAcc">—</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="card" id="qcard">
+      <div id="qBody">
+        <div class="qmeta">
+          <span class="num" id="qNum"></span>
+          <span class="chip" id="qType">英 → 中</span>
+          <span class="chip gray" id="qState" hidden></span>
+          <button class="chip speak" id="qSpk" type="button" aria-label="朗读英文题干">🔊 朗读</button>
+        </div>
+        <div class="stem en" id="qStem"></div>
+        <div class="note" id="qNote" hidden></div>
+        <div class="opts" id="qOpts"></div>
+        <div class="fb" id="qFb"></div>
       </div>
-      <div class="ring" role="img" aria-label="今日目标完成 70%">
-        <svg viewBox="0 0 66 66" width="66" height="66" aria-hidden="true">
-          <circle cx="33" cy="33" r="28" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="5"/>
-          <circle id="ringBar" cx="33" cy="33" r="28" fill="none" stroke="#2FC7C0" stroke-width="5" stroke-linecap="round" stroke-dasharray="175.93" stroke-dashoffset="52.78"/>
-        </svg>
-        <span class="ring-label" id="ringPct">70%</span>
-      </div>
+      <div class="empty" id="qEmpty" hidden></div>
     </div>
-    <a class="hero-cta" href="quiz.html">
-      <span>继续练习</span>
-      <span class="cta-sub" id="continueLabel">第 301 题</span>
-      <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-arrow-right-outline"></use></svg>
-    </a>
-  </section>
+  </main>
 
-  <section class="section">
-    <div class="sec-head">
-      <h2 class="sec-title">练习模式</h2>
-      <span class="sec-meta" id="bankMeta">3520 题 · 3 种题型</span>
-    </div>
-    <div class="mode-grid">
-      <a class="mode" id="modeSeqLink" href="quiz.html">
-        <span class="mode-ic"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-clipboard-outline"></use></svg></span>
-        <span class="mode-body">
-          <span class="mode-t">顺序练习</span>
-          <span class="mode-s" id="modeSeq">继续第 301 题</span>
-        </span>
-      </a>
-      <a class="mode" href="quiz.html?rand=1">
-        <span class="mode-ic accent"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-arrows-shuffle-outline"></use></svg></span>
-        <span class="mode-body">
-          <span class="mode-t">随机练习</span>
-          <span class="mode-s">打乱全部题目</span>
-        </span>
-      </a>
-      <a class="mode" href="wrong.html">
-        <span class="mode-ic warn"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-refresh-outline"></use></svg></span>
-        <span class="mode-body">
-          <span class="mode-t">错题重练</span>
-          <span class="mode-s" id="modeWrong">63 题待复习</span>
-        </span>
-      </a>
-      <a class="mode" href="quiz.html?fav=1">
-        <span class="mode-ic neutral"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-star-outline"></use></svg></span>
-        <span class="mode-body">
-          <span class="mode-t">我的收藏</span>
-          <span class="mode-s" id="modeFav">26 题</span>
-        </span>
-      </a>
-    </div>
-    <a class="mode-wide" href="#types" id="typeOpen">
-      <span class="mode-ic neutral"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-list-check-outline"></use></svg></span>
-      <span class="mode-body">
-        <span class="mode-t">题型专练</span>
-        <span class="mode-s">英译汉 20 · 汉译英 15 · 英英释义 15</span>
-      </span>
-      <svg class="icon chev" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
-    </a>
-    <a class="mode-wide" href="#range" id="rangeOpen">
-      <span class="mode-ic accent"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-clock-outline"></use></svg></span>
-      <span class="mode-body">
-        <span class="mode-t">自选范围</span>
-        <span class="mode-s" id="rangeHint">手动圈定题号 · 1–3520</span>
-      </span>
-      <svg class="icon chev" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
-    </a>
-  </section>
-
-  <section class="progress-card">
-    <div class="progress-line"><span class="progress-num" id="progNum">372 <span>/ 3520 题</span></span><span class="progress-pct" id="progPct">11%</span></div>
-    <div class="bar"><i id="progBar" style="width:11%"></i></div>
-    <div class="progress-foot">
-      <span id="progLeft">还剩 3148 题</span>
-      <span id="progEta">按每天 40 题，还需 79 天</span>
-    </div>
-  </section>
-
-  <p class="home-foot">民用航空器维修人员执照 · 英语等级测试参考试题</p>
-</main>
-
-<div class="scrim" id="typeScrim"></div>
-<div class="sheet" id="typeSheet" role="dialog" aria-modal="true" aria-labelledby="typeSheetTitle">
-  <div class="grabber"></div>
-  <div class="sheet-head">
-    <h2 id="typeSheetTitle">题型专练</h2>
-    <span>每卷 50 题</span>
-  </div>
-  <div class="type-list">
-    <a class="type-item" href="quiz.html?type=en-zh">
-      <span class="type-ic">英汉</span>
-      <span class="type-main">
-        <b>英译汉</b>
-        <em>英文题干 · 中文释义</em>
-      </span>
-      <span class="type-side">
-        <b data-stat="en-zh">248 / 300</b>
-        <em>考 20 题</em>
-      </span>
-      <svg class="icon chev" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
-    </a>
-    <a class="type-item" href="quiz.html?type=zh-en">
-      <span class="type-ic">汉英</span>
-      <span class="type-main">
-        <b>汉译英</b>
-        <em>中文题干 · 英文表达</em>
-      </span>
-      <span class="type-side">
-        <b data-stat="zh-en">33 / 40</b>
-        <em>考 15 题</em>
-      </span>
-      <svg class="icon chev" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
-    </a>
-    <a class="type-item" href="quiz.html?type=en-en">
-      <span class="type-ic">英英</span>
-      <span class="type-main">
-        <b>英英释义</b>
-        <em>英文题干 · 同义转述</em>
-      </span>
-      <span class="type-side">
-        <b data-stat="en-en">28 / 32</b>
-        <em>考 15 题</em>
-      </span>
-      <svg class="icon chev" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
-    </a>
-  </div>
-  <p class="sheet-note">考试结构：英译汉 20 + 汉译英 15 + 英英释义 15 = 50 题</p>
+  <nav>
+    <button class="navbtn" id="btnPrev"><span class="g">◀</span>上一题</button>
+    <button class="navbtn" id="btnFav"><span class="g">☆</span>收藏</button>
+    <button class="navbtn" id="btnJump"><span class="g">#</span>跳转</button>
+    <button class="navbtn primary" id="btnNext">下一题<span class="g">▶</span></button>
+  </nav>
 </div>
 
-<div class="scrim" id="rangeScrim"></div>
-<div class="sheet" id="rangeSheet" role="dialog" aria-modal="true" aria-labelledby="rangeTitle">
-  <div class="grabber"></div>
-  <div class="sheet-head">
-    <h2 id="rangeTitle">圈定练习范围</h2>
-    <span>共 <b id="rangeTotal">3520</b> 题</span>
-  </div>
-  <div class="range-fields">
-    <label class="range-field">
-      <span>起始题号</span>
-      <input id="rangeFrom" type="number" inputmode="numeric" min="1" max="3520" value="1">
-    </label>
-    <span class="range-dash">至</span>
-    <label class="range-field">
-      <span>结束题号</span>
-      <input id="rangeTo" type="number" inputmode="numeric" min="1" max="3520" value="100">
-    </label>
-    <button type="button" class="range-add" id="rangeAdd">添加</button>
-  </div>
-  <div class="range-segs" id="rangeList" aria-live="polite"></div>
-  <div class="range-saved-head">
-    <span>常用范围</span>
-    <button type="button" id="rangeSave">+ 保存当前范围</button>
-  </div>
-  <div class="range-saved-list" id="rangeSavedList"></div>
-  <div class="range-quick" id="rangeQuick">
-    <button type="button" data-from="1" data-to="100">1–100</button>
-    <button type="button" data-from="101" data-to="200">101–200</button>
-    <button type="button" data-from="201" data-to="300">201–300</button>
-    <button type="button" data-from="501" data-to="600">501–600</button>
-    <button type="button" data-from="1" data-to="3520">全部</button>
-  </div>
-  <p class="range-preview" id="rangePreview">已选 1 段 · 共 100 题 · 已答 0 题 <button type="button" class="range-restart" id="rangeRestart">从头</button></p>
-  <a class="btn-primary range-go" id="rangeGo" href="quiz.html?r=1-100&amp;retry=1">开始练习 · 100 题</a>
+<div class="mask" id="mask"></div>
+
+<div class="sheet" id="sheetMode">
+  <div class="grab"></div>
+  <h3>选择练习模式</h3>
+  <div class="list" id="modeList"></div>
 </div>
 
+<div class="sheet" id="sheetSet">
+  <div class="grab"></div>
+  <h3>设置</h3>
+  <div class="row"><div class="t">字号<div class="d">题干与选项文字大小</div></div>
+    <div class="stepper"><button id="fsMinus">A−</button><span id="fsVal">17</span><button id="fsPlus">A+</button></div></div>
+  <div class="row"><div class="t">深色模式<div class="d">跟随系统 / 强制开关</div></div>
+    <button class="sw" id="swDark" role="switch"></button></div>
+  <div class="row"><div class="t">打乱选项顺序<div class="d">A/B/C 位置随机（有答案记忆时可开）</div></div>
+    <button class="sw" id="swShuffle" role="switch"></button></div>
+  <div class="row"><div class="t">答对后自动下一题<div class="d">约 0.9 秒后自动翻页</div></div>
+    <button class="sw" id="swAuto" role="switch"></button></div>
+  <div class="row"><div class="t">答错震动提示<div class="d">部分手机支持</div></div>
+    <button class="sw" id="swVib" role="switch"></button></div>
+  <div class="row"><div class="t">单手滑动翻题<div class="d">左右滑动卡片切换题目</div></div>
+    <button class="sw" id="swSwipe" role="switch"></button></div>
+  <div style="display:flex;gap:10px;margin-top:12px">
+    <button class="btn ghost" id="btnExport" style="flex:1">备份进度</button>
+    <button class="btn ghost" id="btnImport" style="flex:1">恢复进度</button>
+  </div>
+  <button class="btn danger" id="btnReset" style="width:100%;margin-top:10px">清空全部记录</button>
+  <p style="font-size:12px;color:var(--fg3);margin:14px 4px 0">
+    数据来自《民用航空器维修人员执照英语等级测试参考试题（3520题第二版）》。
+    本书为“英文题干选中文译文 / 中文题干选英文译文”的翻译型题库，共 3520 题。<br>
+    点英文旁的 🔊 可发音：优先使用系统语音，系统没有英文语音时自动改用在线语音（需联网）。
+  </p>
+</div>
 
-<nav class="mp-tabbar" aria-label="主导航">
-  <a class="on" href="index.html" aria-current="page">
-    <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-pencil-outline"></use></svg>
-    <span>练习</span>
-  </a>
-  <a href="wrong.html">
-    <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-bookmark-outline"></use></svg>
-    <span>错题</span>
-  </a>
-  <a href="stats.html">
-    <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-chart-bar-outline"></use></svg>
-    <span>统计</span>
-  </a>
-  <a href="me.html">
-    <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-user-outline"></use></svg>
-    <span>我的</span>
-  </a>
-</nav>
-<script src="data/questions.js"></script><script src="js/app.js"></script><script src="js/live.js"></script>
+<div class="sheet" id="sheetStats">
+  <div class="grab"></div>
+  <h3>学习统计</h3>
+  <div class="statgrid" id="statGrid"></div>
+  <div class="list" id="statList"></div>
+  <button class="btn ghost" id="btnToWrong" style="width:100%;margin-top:12px">进入错题练习</button>
+</div>
+
+<div class="sheet" id="sheetJump">
+  <div class="grab"></div>
+  <h3>跳转题号</h3>
+  <div class="field">
+    <input id="jumpInput" type="number" inputmode="numeric" placeholder="输入 1 - 3520" min="1" max="3520">
+    <button class="btn" id="jumpGo">前往</button>
+  </div>
+  <p style="font-size:12.5px;color:var(--fg3);margin:2px 4px 0">若该题不在当前模式列表中，会自动切换到“顺序练习”。</p>
+</div>
+
+<div class="sheet" id="sheetSearch">
+  <div class="grab"></div>
+  <h3>搜索题目</h3>
+  <div class="field">
+    <input id="searchInput" type="search" placeholder="输入英文或中文关键词" autocomplete="off">
+  </div>
+  <div class="srch" id="searchRes"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<pre id="selftest" hidden></pre>
+
+<script type="application/json" id="qdata">[[101,"Servicing include information for servicing the aircraft with proper fuel and oil.","勤务包括为飞机提供适当的燃油和滑油的信息。","勤务工作需要飞机的信息，以便提供适当的燃油和滑油。","勤务需要相应的信息才可以给飞机提供足量的燃油和滑油。","A",""],[102,"If either of these devices is installed explain whether it is required equipment.","如果安装了某一个设备，那么要说明安装它的重要性。","如果安装了其中一个设备，则说明它是否是必需的设备。","如果安装了两个设备，需要说明其必要性。","B",""],[103,"This subsystem/section breakdown is reserved for airline use.","这个子系统/节有故障，航空公司不能使用。","这个子系统/节预留给航空公司使用。","这个子系统/部分仅航空公司适用。","B",""],[104,"Cooling system and its controls supply cooled air to the cabin.","冷却系统可以在客舱控制以提供冷却空气。","冷却系统提供冷却空气控制客舱温度。","冷却系统及其控制为客舱提供冷却空气。","C",""],[105,"In most operations there are key items that are significant to the job.","大多数操作都有对该项工作很重要的关键事项。","最多的操作都是有关那些关键项目的。","最关键的操作往往是对工作最重要的事项。","A",""],[106,"This Specification was developed with the objective of minimizing the cost.","制定本规范的目的是为了降低成本。","本规范是为减少失误而制定的。","规范的制定是为了发展航空安全。","A",""],[107,"Start each section on a right-hand page.","从右侧页面开始记录每个部分。","每个部分都要从右侧页面开始。","每个部分都写在右侧页面上。","B",""],[108,"In the alternative, the acronym CAP may be used.","可选择CAP以外的另外一种方式进行缩写。","缩写CAP是同意使用的一种方式。","做为另外一种选择，可以使用缩写CAP。","C",""],[109,"2 hours are necessary to do the procedure.","这个手册需要花费两个小时读完。","做这个程序需要两个小时。","两个小时必须完成这个程序。","B",""],[110,"Stop the test after 2 seconds.","停止测试2秒钟。","2秒后启动测试。","2秒后终止测试。","C",""],[111,"Add solvent to make the paint more liquid.","加入溶剂使油漆变得更稀薄。","加入溶剂使油漆变得更稳定。","在油漆里加入更多溶液。","A",""],[112,"Put the end of rod that has a thread in the fitting.","将螺纹杆放入接头中","将杆的一端缠上线放入接头中","将杆的螺纹端放入接头中","C",""],[113,"The Specification contains little new material or novel approaches.","该规范包括一些新材料或新方法。","该规范包含小型的新材料和新方法。","该规范几乎不包括新材料或新方法。","C",""],[114,"Record of Revisions is optional if information is provided elsewhere.","如果其他地方提供了信息，则改版记录是可选的。","如果其他地方提供了信息，则改版记录是必选的。","如果其他地方提供了信息，则改版记录是过期的。","A",""],[115,"Prepare the airplane for prolonged out-of-service care.","为飞机延长停场周期做准备。","为飞机长时间停用做准备。","准备好飞机做保留故障处理。","B",""],[116,"Table of Contents pages must be dated but need not be numbered.","放目录页的桌子必须标识日期但是无需编号。","目录页必须写日期但是不用写数量。","目录页必须注明日期，但无需编号。","C",""],[117,"Units of measurements shown in manual must be consistent.","手册中所示的度量单位必须准确。","手册中的度量单位必须一致。","手册中的度量单位必须写明。","B",""],[118,"The Preface contains the following information.","前段包括以下信息。","封面部分包括以下信息。","前言部分包括以下信息。","C",""],[119,"A list of Page Effectivity should be provided in the front of each","前面的每本手册都应该提供有效页清单。","每本手册的前边都要提供有效页清单。","页码有效性应该列在每本手册的前言里。","B",""],[120,"Isolate the section that is causing the trouble.","识别引起故障的部分。","隔离引起故障的部分。","隔离这个部分会引起故障。","B",""],[121,"Inspection times will be adjusted for any severe problems.","检查时间将根据一些问题进行调整。","针对严重问题将调整检查次数。","针对严重问题将延长检查时间。","B",""],[122,"A review of test results applicable to the design was made.","审查适用于该设计的测试结果。","对适用于该设计的测试结果进行了审查。","重新得出适用于该设计的测试结果。","B",""],[123,"Make sure that you remove all tools and equipment.","确保你移除了所有的工具和设备。","确保你移动了所有的工具和器材。","确保你报废了所有的工装。","A",""],[124,"To get the correct clearance, add special shims, as necessary.","为了获得正确的间隙，需要增加特殊的垫片。","为了获得正确的间隙，按需增加特殊的垫片。","要获得正确的间隙，需要增加特定的垫片。","B",""],[125,"Do not use these cleaning agents on hot surfaces.","不要在热的表面上使用这些清洁剂。","不要在热的表面上使用密封剂。","不要在热的漆面上使用除味剂。","A",""],[126,"It is permitted to use alternate materials.","禁止使用替代器材。","使用消耗器材是允许的。","允许使用替代材料。","C",""],[127,"The minimum time between checks is two minutes.","两次检查后最少等待两分钟。","两次检查之间的最短时间是两分钟。","两次检查之间最多等待两分钟。","B",""],[128,"Do not loosen the nut to align it.","不要拧松螺母使其对准。","不要拧紧螺母使其对齐。","不要松动螺栓使其对准。","A",""],[129,"Adjust the clinometer until the bubble is in the center.","调整倾斜仪，直到气泡在中心。","校准倾斜仪，直到旋钮在中心。","调整倾斜仪，确认气泡在中心。","A",""],[130,"The fueling hose must not hit the edge of the tank.","加油软管一定不能超过油箱的边缘。","禁止加油软管撞到油箱的边缘。","放油软管禁止碰到油箱的边缘。","B",""],[131,"Write the results of the calibration on the correction chart.","把调查结果写在改进表上。","把试验结果写在测试表上。","把校准结果写在校正表上。","C",""],[132,"You can operate the vehicle after the inspection is completed.","你可以在检查完成后操作车辆。","测试完成后可以操作机器。","检查完成后可以停止车辆。","A",""],[133,"Metal objects can cause magnetic interference.","金属材料会导致磁反应。","金属物体会引起磁干扰。","金属材料会引起磁效应。","B",""],[134,"Tell all personnel not to smoke near the fuel tanks.","禁止在油箱周围吸烟。","告诉所有员工禁止在油箱处吸烟。","告诉所有人员不要在油箱附近吸烟。","C",""],[135,"Some functions are not available.","有些功能不存在。","有些功能不可用。","有些系统不可用。","B",""],[136,"If the fuel sample shows free water, drain the system.","如果燃油设备显示有游离水，请排空系统。","如果燃油样本显示有多余水，请排空系统。","如果燃油样本显示有游离水，请排空系统。","C",""],[137,"The correctness of this adjustment is important.","这种调整的正确性很重要。","这种更改的正确性很重要。","这种正确的调整是很重要的。","A",""],[138,"Do not change the routing of the pipe.","不要改变路线的管道。","不要改变管道的长度。","不要改变管道的走向。","C",""],[139,"Gives the safety instructions that are applicable to explosive items.","给出适用于危险物品的安全说明。","给出适用于爆炸物品的安全说明。","给出已申请的爆炸物品安全说明。","B",""],[140,"Get a sample of the fuel and measure its specific gravity.","取一个燃油样品并测量其比重。","取一个燃油样品并测量其重力。","取一个燃油设备并测量其比重。","A",""],[141,"Make sure that the platform is safe before you lift it.","在你升起平台之前，确保它是安全","在你登上平台之前，确保它是安全","在你举起装备之前，确保它是安全","A",""],[142,"You can see the cable through the inspection hole.","你可以透过检查孔看到导线。","你可以透过检查孔看到电缆。","你可以通过端口检查电缆。","B",""],[143,"Increase the pressure slowly (not more than one turn each minute).","缓慢增加压力（每分钟不少于过一圈）。","缓慢释放压力（每分钟不超过一圈）。","缓慢增加压力（每分钟不超过一圈）。","C",""],[144,"Disassemble this unit into two parts.","将这个单元拆分为两部分。","将这个单元重组成两部分。","将这个部分拆分为两单元。","A",""],[145,"Tighten the bolts in the sequence that is given in figure 3.","按图3所示方法拧紧螺栓。","按图3所示顺序安装螺栓。","按图3所示顺序拧紧螺栓。","C",""],[146,"Open the left (right) access panel L42 (R42).","打开左（右）系统面板L42（R42）。","打开左（右）组件面板L42（R42）。","打开左（右）接近面板L42（R42）。","C",""],[147,"To extinguish a possible fire, portable fire extinguishers are installed in these areas.","为了扑灭可避免的火灾，在这些区域安装了瓶装灭火器。","为了扑灭可能发生的火灾，在这些区域安装了手提式灭火器。","为了扑灭可能发生的火灾，在这些区域安装了固定灭火器。","B",""],[148,"Release the SHORTCIRCUIT TEST switch.","松开断路测试开关。","复位短路测试开关。","松开短路测试开关。","C",""],[149,"Only apply very light pressure to the surface.","只对表面申请很轻的压力。","只传导很轻的压力到表面。","只对表面施加很轻的压力。","C",""],[150,"Principal dimensions shall be shown upon the drawing.","特殊尺寸应显示在图形中。","详细尺寸应显示在图纸上。","主要尺寸应显示在图纸上。","C",""],[151,"Find the source of the fuel leakage.","找出液压油渗漏的源头。","找出滑油溢出的源头。","找出燃油泄漏的源头。","C",""],[152,"Compare the two indications.","对比两个指示。","叠加两个示数。","记录两条线索。","A",""],[153,"Make sure that the cabin pressure stays constant.","确保座舱温度保持恒定。","确保座舱压力保持不变。","确保座舱湿度保持稳定。","B",""],[154,"Deflate the tire.","给轮胎放气。","给轮胎充气。","给机轮充气。","A",""],[155,"Replace the defective pump.","维修破损的泵。","拆卸相应的泵。","更换故障泵。","C",""],[156,"Make sure that the pipe is not clogged.","确保管道没有被堵塞。","确保封圈没有被腐蚀。","确保油路没有泄漏。","A",""],[157,"Find the damaged areas.","找到振动区域。","找到腐蚀区域。","找到受损区域。","C",""],[158,"Apply sealant on the outer surface.","在外表面上涂抹密封胶。","在外壁板施加载荷。","在外壳上喷涂防锈剂。","A",""],[159,"Slowly turn the vane.","慢慢地拧动活门。","慢慢地转动叶片。","慢慢地松开电门。","B",""],[160,"Operate the engine at 100% thrust.","以100％的推力运行发动机。","以100％的动力起动发动机。","以100％的功率运转发动机。","A",""],[161,"Make sure that the tension in the cables is correct.","确保电缆的张力是正确的。","确保电缆的电压是正确的。","确保钢索的张力是正确的。","C",""],[162,"There are three jacking points on the fuselage.","机身上有三个顶升点。","机体上有三个基准点。","机腹上有三个插孔。","A",""],[163,"Make sure that the nuts are tight.","确保螺钉稳固。","确保螺母拧紧。","确保螺栓牢固。","B",""],[164,"Measure the volume of the oil carefully.","仔细测量滑油的容积。","仔细测量滑油的流速。","仔细测量滑油的密度。","A",""],[165,"Do an inspection for damage caused by corrosion.","检查并修理腐蚀损伤。","检查由损伤引起的腐蚀。","检查由腐蚀造成的损伤。","C",""],[166,"If you find a crack, do the applicable repair procedure.","如果你发现了划痕，执行相关工作程序。","如果你发现了划痕，做具体的修理工作。","如果你发现了裂纹，执行适用的修理程序。","C",""],[167,"Remove the tag after troubleshooting.","拆下故障部位后部的标签。","排除故障后，拆下标签。","出现故障后，拆下铆钉。","B",""],[168,"Install the cable from the rear side of the computer.","从计算机的前部断开钢索。","从计算机的前部边缘安装数据线。","从计算机的后部安装电缆。","C",""],[169,"Do not use acids without breathing protection.","溶剂不可以用来保护呼吸装置。","不要在没有呼吸保护措施的情况下使用酸液。","如果发现无呼吸，尽快使用保护设备。","B",""],[170,"Remove the safety tag and close this circuit breaker.","安全地取下标签并闭合这个跳开关。","取下安全标签和闭合的跳开关。","取下安全标签并闭合跳开关。","C",""],[171,"Put the airplane back to its usual condition.","把飞机推回到原来的位置。","将飞机恢复到通常状态","把飞机向后推到原来的位置。","B",""],[172,"If the radio signal is not clear, readjust the frequency.","如果无线电信号不清晰，重新调整频率。","如果电信号没有被清除，重新调整频率。","如果无线电信号没有被清除，重新调整频率。","A",""],[173,"Corrosion can have a lot of causes.","防腐有很多方法。","腐蚀可能有很多原因。","修正的方法有很多。","B",""],[174,"The user of the schematic diagram is the mechanic.","原理图的使用者是维修人员。","工作图纸的使用者是维修人员。","原理图用于机械专业。","A",""],[175,"Make a record of all thickness measurements.","打破了测量值的记录。","打破了一个金属测量值的记录。","对所有厚度测量值做记录。","C",""],[176,"Documents should be readily revisable.","文件应该经常修订。","文件应该易于修订。","文件必须容易理解。","B",""],[177,"Do the related troubleshooting procedures.","解决急发故障问题。","执行相关排故程序。","对有问题的程序进行修订。","B",""],[178,"The applicable regulations for any specific airplane, which may differ from the referenced FAR, must be followed.","FAR规章适用于任何区别于通常的特型飞机，都必须遵守。","任何特殊飞机所适用的规定都必须遵守，尽管这些规定可能与引用的FAR不同。","FAR对特殊类型的飞机的所有规定都必循遵照执行，不能偏离。","B",""],[179,"Generally, in describing the airplane or its system, third person wording should be used.","飞机或其系统的缺陷经常被第三方给出文字描述。","总的来说，对飞机或系统的排故不受第三方的限制。","一般来说，在描述飞机或其系统时，应该使用第三人称。","C",""],[180,"The sequence of topics in the Handbook is intended to increase inflight usefulness.","手册主题的顺序安排是为了增加飞行中的实用性。","手册设置的主题是为了方便飞行中的使用。","手册的主题中增加了在飞行中有用的顺序安排。","A",""],[181,"Revisions are to be made consistent with the format of their specification using the provisions of FAR 21.50 as a basis.","参考修订FAR21.50的格式，应保持与使用的规范一致。","修订应以FAR 21.50规定为基础，与其规范的格式一致。","修订FAR 21.50规章的格式，应参考使用修订规范的格式要求。","B",""],[182,"For the remaining noncomplex items, the airframe manufacturer will incorporate information as part of the manual.","机身制造商将非必要项目作为手册的一部分，要提供选择说明。","包含信息的部分手册，作为对非复杂项目的说明提供给机身制造商。","对于其余非复杂项目，机身制造商将把信息作为手册的一部分。","C",""],[183,"If folded pages are used, the page number must be visible when folded.","如果使用折页，折叠时页码必须可见。","如果扉页被折叠，页码必须可以看见。","当页面被折起，折叠页上可能会看到使用的编号。","A",""],[184,"Manufacturers may also choose to group related systems where the simplicity of the product permits.","如果产品的简单性允许，制造商也可以选择将相关系统进行组合。","当产品允许简单组合，制造商还可能对其选择的相关系统进行分组。","当产品可以组合在一起，制造商还可以选择对系统关联进行简要说明。","A",""],[185,"English is not often the native language of the readers of technical documentation.","英语通常不是技术资料读者的母语。","英语通常不是技术资料编写者常用语言。","英语通常不是技术资料修订者的本地语言。","A",""],[186,"If the RAT is retracted, slowly and fully extend the RAT and make sure that it does not touch other parts.","如果RAT被撤回，缓慢并完全将其伸出，确保与其他部件衔接上。","如果追踪到RAT，则缓慢并完全释放 RAT，确保信号不与其他混淆。","如果RAT是收回状态，缓慢和完全展开 RAT，并确保它不碰到其他部件。","C",""],[187,"Examine the strut for cracks, damage, and worn areas on the attach points.","检查吊架是否有裂纹、损伤，检查连接点有无磨损区域。","检查吊架结构是否有裂痕、损伤和磨损区域。","检查吊架连接点是否有裂纹、损伤和磨损区域。","C",""],[188,"Basically, writers can use the approved words in the dictionary as a core vocabulary.","基本上，作者可以使用字典中已批准的词汇作为核心词。","在主要部分中，作者可以使用字典中已认可的词汇作为核心词。","在基础部分中，作者可以使用字典中已核实过的词汇作为核心词。","A",""],[189,"If you think that snow will fall, make sure that the vehicle is in the applicable configuration.","如果你认为会下雪，请确保容器置于适当的温度条件中。","如果你认为会下雪，请确保车辆处于合适的配置。","如果你认为会下雪，请确保车速处于合适的范围之内。","B",""],[190,"This check is used to examine the engine components or system for leakage when the engine operates at the idle-power position.","这项检查是用于当发动机出现渗漏时，检查部件和系统是否松动。","该项检查能够发现发动机部件或系统是否有渗漏。","该项检查用于在发动机低速运行时，检查发动机部件或系统是否有渗漏。","C",""],[191,"Solvent that stays on the part can cause corrosion.","留在部件上的溶剂可能导致腐蚀。","留在部件上的密封胶能够引起侵蚀。","部件表面的颗粒可能引起磨损。","A",""],[192,"Wind the tape on the reel.","缠紧卷轴上的发条。","将胶带缠绕在卷筒上。","将胶带粘贴在线圈上。","B",""],[193,"All persons in this area must use a respirator.","所有在此区域人员必须使用护目镜。","所有在此区域人员必须使用防护服。","所有在此区域人员必须使用呼吸设备。","C",""],[194,"Use an oil can to lubricate the turnbuckle.","使用一种润滑油，这种润滑油可以润滑松紧螺套。","使用油壶润滑松紧螺套。","使用油罐润滑锁扣。","B",""],[195,"To prevent unwanted friction, polish the surface.","为避免不必要的磨损，将表面涂漆。","为避免不必要的颗粒，将表面清洁。","为避免不必要的摩擦，将表面抛光。","C",""],[196,"Remove the pin before you turn the pulley.","转动滑轮之前，拆下销子。","转动扇形盘之前，取下销子。","转动轮毂之前，拆下销子。","A",""],[197,"Mix the material with a spatula.","使用容器混合材料。","使用棍子搅拌材料。","使用铲子混合材料。","C",""],[198,"Do not make a recess of more than 5 mm for the studs.","螺柱的凹陷不得超过 5mm。","螺柱的突起不得超过 5mm。","螺纹的长度不得超过 5mm。","A",""],[199,"Turn the shaft around its axis.","绕其轴线旋转此曲柄。","绕其圆心旋转此杆。","绕其轴线旋转此轴。","C",""],[200,"Adjust the gyro accurately.","调整加速度计的精度。","准确调整陀螺仪。","调整罗盘的精度。","B",""],[201,"The scratch does not penetrate the protective layer.","凹坑没有伤及保护漆层。","划痕没有穿透保护层。","划痕没有贯穿保护膜。","B",""],[202,"Reassemble the part if the overlap is more than 0.1 mm.","如果厚度超过0.1 mm，则重新安装零件。","如果重叠超过0.1 mm，则重新组装零件。","如果间距超过0.1 mm，则重新调整零件。","B",""],[203,"EGT shows only when the EEC has electrical power.","只要EEC有电，EGT就显示。","只有当EEC有电时， EGT才显示。","当EEC有电时，只有 EGT显示。","B",""],[204,"The unit pressurizes and filters the oil.","该组件分配和过滤油液。","该组件增压和过滤油液。","该组件增压和旁通油液。","B",""],[205,"Make sure that the nitrogen fill pressure of the hydraulic accumulator is correct.","确保液压蓄压器的氮气灌充压力是正确的。","确保刹车蓄压器的氮气增压压力是正确的。","确保液压蓄压器的氮气的灌充程序是正确的。","A",""],[206,"Examine the contents of the box for missing items.","检查盒子里有无丢失的东西。","检查盒子里内有无遗漏物品。","为了找到丢失的东西需要检查盒子。","A",""],[207,"Usable fuel is the fuel available for flight planning.","可用燃油是指飞机飞行中使用的燃油。","可用燃油是指可供飞行计划使用的燃油。","飞行计划使用的燃油包含可用燃油。","B",""],[208,"Make sure that you turn the control knob counterclockwise.","确保你要逆时针旋转控制按钮。","确保顺时针转动旋钮。","确保你要逆时针转动控制旋钮。","C",""],[209,"Ream the hole until it has a diameter of 8.00 +/- 0.003 mm.","扩孔（铰孔）至直径达到8.00+/-0.003毫米。","钻孔至半径达到 8.00+/-0.003毫米。","钻孔至直径达到 8.00+/-0.003微米。","A",""],[210,"The door is made of carbon fiber reinforced plastic.","门是由碳纤维复合塑料制成的。","门的主要成分是碳纤维复合材料。","门是由碳纤维增强塑料制成的。","C",""],[211,"If the components fall, permanent damage can occur.","如果部件跌落，有可能会造成轻微的损坏。","如果部件掉落，可能会造成永久性的损坏。","部件永久性的损坏可能是由掉落造成的","B",""],[212,"Only approved persons are permitted to stay in this area.","非授权人员禁止进入该区域。","只有经过批准的人才可以呆在这个地区。","未经批准人员只能短时间在此区域停留。","B",""],[213,"Use some auxiliary screws to assemble the unit temporarily.","用一些辅助螺栓来暂时安装部件。","用一些附加螺丝固定组件。","用一些辅助螺丝临时组装组件。","C",""],[214,"Manufacturers may omit systems not applicable to their product.","制造商可以忽略不适用于其产品的系统。","厂家不能省略适用于其产品的系统。","生产商可以选择其产品的相应系统","A",""],[215,"Appropriate revision pages and related effectivity page lists will be provided when amending the basic document.","在修订文件时，应提供修订页和相关的有效列表。","在修改基本文件时，应提供相应的修订页面和相关的有效页面列表。","当修改基本文件时，应尽可能提供适当的修改页面和有关的有效页面清单。","B",""],[216,"A system is a combination of interrelated components arranged to perform a specific function.","系统通过安排相互关联的部件来实现一定的功能。","系统是为执行某一特定功能而安排的相互关联的部件的组合。","系统是将一系列部件安排在一起，为了完成某一特定功能。","B",""],[217,"Illustrations showing location of attachment points, turning radius shall be included.","显示连接点的位置，转弯半径的图解应包括在内。","附着点的位置和转弯半径应包括插图。","插图显示连接点的位置还包括转弯半径。","A",""],[218,"Speed-Attitude Correction system automatically maintains a safe flight attitude by correcting for effects of speed.","速度-高度纠错系统通过修正实际速度尽可能保持飞机安全飞行高度。","通过修正实际速度尽可能保持飞机安全飞行高度的任务由速度高度纠错系统完成。","速度-姿态修正系统通过修正速度的影响，自动保持安全的飞行姿态。","C",""],[219,"This data module tells you how to operate the unit.","这个日期模块告诉你如何操作这个单位。","这个数据模块告诉你如何计算这个单元。","这个数据组件告诉你如何操作这个装置。","C",""],[220,"This Specification refers to various FAA regulations.","本规范涉及FAA的各种调节。","本规范参考了各种 FAA条例。","本规范称作FAA的各种规章。","B",""],[221,"Assemble the unit.","组装这个组件。","分解这个单元。","更换这个元件。","A",""],[222,"Make sure that the movement of the elevators is slow.","确保副翼向下运动。","使方向舵移动更慢些。","确保升降舵移动缓慢。","C",""],[223,"Correct the tension.","张力是正确的。","校正张力。","正确的拉力。","B",""],[224,"Replace components that are worn more than the maximum limits.","更换磨损超过最大限度的部件。","更换部件，磨损已超过最小限度。","拆卸元件，磨擦已超过最大限度。","A",""],[225,"Install the larger bolts.","拆卸较大的螺帽。","安装较大的螺栓。","组装较大的螺钉。","B",""],[226,"Attach the two ends of the hose.","把软管的两端连接起来。","把两端和软管串起来。","把孔的两端连接起来。","A",""],[227,"Move the panel into position.","改变面板的位置。","将面板移动到位。","将脚蹬移动到位。","B",""],[228,"Apply the paint with a brush.","用彩笔涂颜料。","用刷子搅拌油漆。","用刷子涂油漆。","C",""],[229,"The sealant burns at 109 deg. F.","这种防腐剂在华氏109 度时融化。","这种密封胶在华氏109 度时燃烧。","这种混合物在华氏109 度时气化。","B",""],[230,"Examine the tubing for worn areas.","检查油管，对于磨损的区域。","磨削管道并检查。","检查管道是否磨损。","C",""],[231,"Visually examine the assembly to determine extent of damage.","仔细检查组件来确定是否有进一步的损坏。","目视检查组件来确定损坏的部位。","目视检查组件来确定损坏的程度。","C",""],[232,"Label the tabs with section numbers or titles.","贴标签于章节编号或标题。","在标签上标注章节号或标题。","标记所有标签以及章节编号或标题。","B",""],[233,"Perform preliminary inspection of all articles that are maintained.","对所有维修过的产品进行全面检查。","对所有维修过的产品进行仔细检查。","对所有维修过的产品进行初始检查。","C",""],[234,"No one is allowed to access the airplane during its functional test.","没有人允许接近飞机做功能测试。","不允许任何人进入飞机做功能测试。","在做功能测试期间，任何人不得接近飞机。","C",""],[235,"Keep quiet to avoid missing the sound of signal.","保持安静以避免错过信号的声音。","保持安静以避免混淆声音的信号。","保持安静以避免丢失声音信号。","A",""],[236,"Use proper equipment to do the inspection, instead of visual check.","使用良好的设备去做这项检查以及目视检查。","使用正确的设备去做这项检查而不是目视检查。","使用正常的设备去做这项检查而不是目视检查。","B",""],[237,"Guarantee that all means we use meet the requirement of airworthiness.","保证所有的使用途径都满足适航要求。","阐明我们所使用的所有方法都满足适航要求。","确保我们所使用的所有方法都满足适航要求。","C",""],[238,"Set the STANDBY POWER switch on the P5-5 panel to the OFF position.","将P5-5板上的备用电源电门设置到关位。","将备用电源开关安装到P5-5板上并设置到关位。","将P5-5板上的气动电源电门设置到关位。","A",""],[239,"Make sure the area for test is free of any people.","确保区域测试没有人。","确保测试区域没有人。","确定任何人可以进入考试区域。","B",""],[240,"Outlet pressure of control unit fails to stabilize at proper pressure.","控制组件的出口压力值，否则它不能稳定在正确压力范围。","输出控制组件的压力，该组件不能稳定在正确压力范围。","控制组件出口压力值不能稳定在正确压力范围。","C",""],[241,"Auxiliary fuel tanks are normally removable tanks.","辅助燃油箱通常是可移动的油箱。","辅助燃油箱通常是可拆卸的油箱","辅助燃油箱是常规的可拆卸的油箱。","B",""],[242,"When this occurs, 9th stage bleed air is automatically used.","当这种情况发生时，你可以选择使用第9级引气。","当这种情况发生时，将自动使用第9级引气。","当这种情况发生时，人工打开第9级引气。","B",""],[243,"One thirty-second is an example of fractions.","一百三十二是的整数的一个例子。","1 / 32是分数的一个例子。","一分三十二秒是片段的长度示例。","B",""],[244,"Emergency Shutdown does not include the units themselves.","紧急停车不包含这些部件。","应急关闭不包括组件本身。","临时关停不包括他们的部门。","B",""],[245,"When a new paragraph starts, the reader knows that there will be new or different information in that paragraph.","当开始一个新的段落，读者知道在这个段落里会有新的或者不同的信息。","在一个新的段落开头，应该让读者了解这段中是否有任何更新的信息。","当一个新的段落开始，应该让读者读到新的或不同的信息","A",""],[246,"\"Emergency Procedures\" shall have a red plasticized tab divider.","“紧急程序”应该用红色塑料封袋装载以便区分。","“紧急程序”应该是由红色塑料板做成分隔页。","“紧急程序”应有一个红色塑料分隔标签。","C",""],[247,"It operates when the pressure applied in the opposite direction is more than a set value.","当按照指令给活门施加大于设定值的力，活门会反向操作。","当在相反方向上施加压力大于设定值时，它就会工作。","当施加压力操作活门时，用力超过设定值活门反向活动。","B",""],[248,"Start a safety instruction with a clear and simple command or condition.","安全须知的开头要用清晰简单的指令或条件。","安全指令的拟定要清晰、简明或符合条件。","发出清晰、简单的指示或给出条件以启动安全指令。","A",""],[249,"No part of this document may be reproduced in any form without permission in writing from the","本文件的任何部分不可以重新印制，只有得到出版商书面许可以后才可以。","在得到出版商的书面许可后，本文件的任何部分都可以复制。","未经出版商书面许可，本文件的任何部分都不得以任何形式复制。","C",""],[250,"Make sure that the indications agree with the position of the flaps.","确保那些指示的位置是襟翼的位置。","确保指示与襟翼的位置一致。","确保那些迹象同意襟翼的位置","B",""],[251,"The operator may use standard ABC Condition Report form(s) or an equivalent containing the same information.","运营人可以使用标准的ABC情况报告单或者以包含相同信息的表格替代。","操作者可能使用标准的ABC情况报告单或采用等效的信息替代。","操作者会使用符合 ABC标准的情况报单或符合同等条件的相同信息。","A",""],[252,"This system shows the pilot the deviations from the localizer course and the glideslope path.","此系统显示飞行员飞行的航道与下滑道之间的偏差。","该系统向飞行员显示与航道和下滑道的偏差。","这个系统是显示飞行员飞行与航道和下滑道的偏差。","B",""],[253,"Warnings, cautions and notes may be used to highlight or emphasize important points.","可以用警告、注意和备注来说明重要的事情，或者强调要点。","使用警告、注意事项和说明来着重强调重要事项。","警告、注意和注释可以用来突出或强调重要的要点。","C",""],[254,"Supplementary Air is that portion of the system which varies and controls supplementary air flow to the exhaust system.","补充空气是系统的一部分，它改变和控制流入排气系统的补充空气流量。","辅助空气是系统变化的一部分，它可以控制补充空气的排气量。","补充空气是系统中变化和控制的部分系统，补充空气流向排气系统。","A",""],[255,"In meeting these requirements, consideration may be given to limiting paper bulk.","为了认识这些要求，纸张厚度限制可能会被考虑。","为了达到这些要求，可能限制纸质隔板使用。","为达到这些要求，可能考虑限制纸张的厚度。","C",""],[256,"SPECLAL PURPOSE EQUIPMENT - This Chapter shall include such equipment and systems not included in previous chapters.","专用设备-本章应包括前几章未包括的设备和系统。","特殊用途设备-这一章应包括这些设备和系统，不包括前面的章节。","特种设备-该章节应加入这样的设备和系统而不是前述所有章节。","A",""],[257,"For General Aviation aircraft subsystem Section -10 and -20 can be combined.","为了通用航空的飞机子系统，第10和20段可以结合。","对于通用航空飞机子系统，第10和第20部分可以合并。","查找通用航空飞机子系统，第10和20章可以结合参照。","B",""],[258,"Additional information provided by the manufacturer should be appropriately integrated into the order shown in paragraphs 5.37 or 5.41.","制造商提供的附加信息应适当地纳入第5.37 或5.41段所示的指令中。","制造商应该提供适当的附加信息，这些信息在第5.3或5.41段的指令中显示出。","制造商提供的附加信息应该是适当的，并便如第5.37或5.41段相关指令中。","A",""],[259,"Only major changes are highlighted.","只有主要的变更高高挂起来了。","仅突出显示了主要的变更。","只显示了大部分的变更。","B",""],[260,"NOTE and its related examples deleted.","删除了注释及其相关示例。","注释和相关示例做了保留。","删除了注释和列举了的示例。","A",""],[261,"The lamp comes on with a dim light.","灯泡带来了一盏灯。","这灯发出微弱的光。","这灯发出了亮光。","B",""],[262,"Clean the inner surface of the container.","清洁容器的内表面。","清洁包括表面在内的容器。","从里清洁容器表面。","A",""],[263,"A value of 2 mm is permitted.","2毫米的价值是允许的。","允许使用2毫米的价值。","允许使用2毫米的值。","C",""],[264,"Two persons are necessary to do this procedure.","执行此步骤需要两个人。","两个人来做这个工卡是必须的。","最少需要两个人来做这个工作。","A",""],[265,"The laptop has three primary parts.","这个笔记本电脑有三个备用部件。","笔记本电脑有三个主要部分。","这个螺钉有三个主要部分。","B",""],[266,"Use a 12-inch wrench handle during this procedure.","在此过程中，使用12 英寸螺刀手柄。","在此过程中，使用12 英尺扳手手柄。","在此过程中，使用12 英寸扳手手柄。","C",""],[267,"Make sure that the actuator is in the open position.","确保盖板处于打开位置。","使得盖板处于打开位。","确保作动筒处于打开位置。","C",""],[268,"Put clamps on the cable to hold it in position.","将卡箍放在电缆上以将其固定到位。","将线圈放在导线上以将其固定到位。","将线圈放在电缆上以将其固定到位。","A",""],[269,"The gauge shows that the reservoir is full.","指示器显示储压器已满。","仪表显示油箱已满。","指示器显示油箱已满。","B",""],[270,"Put the transducer on the body assembly.","将收发机放到主体组件上。","将发射器放在主体组件上。","将传感器放在主体组件上。","C",""],[271,"Install the cover with the aid of a second person.","在另一个人的启发下安装盖子。","在另一个人的帮助下安装盖子。","在另一个人的帮助下安装螺帽。","B",""],[272,"The security scanner detects metallic objects.","安全扫描仪检测金属物体。","保证扫描仪检测金属物体。","安全扫描缺损金属物体。","A",""],[273,"The properties of these sealants prevent corrosion.","这些密封剂的特性可预防腐蚀。","这些封严块的性能可阻止碰撞。","这些溶液的性质可防锈。","A",""],[274,"The fasteners must align with the holes in the track.","快速定点必须与航迹的点吻合。","夹具必须贴合导轨上的洞。","紧固件必须和滑轨内的孔对准。","C",""],[275,"The letters will be matt black on white.","信函是白纸黑字印刷的。","字母是白色背景下哑光黑色的。","书信需要黑白复印件。","B",""],[276,"Carefully remove the trim cover from the adhesive tape.","小心地取出配平盖板内的备份磁带。","小心地从胶带上拆除装饰盖。","小心地移除调整片，用其他的带子盖上。","B",""],[277,"Make sure that the generator operates smoothly.","确保电动机操作顺滑。","确保发电机平稳运行。","确保生产者顺利操作。","B",""],[278,"A fast movement of the throttle will cause a surge.","油门杆的快速移动将引起喘振。","节流阀的快速运动将造成抽吸现象。","快速移动节气门将造成通气。","A",""],[279,"If necessary, add more gaskets.","如果有必要，增加更多垫片。","增加更多气源是有必要的。","如有必要，添加更多汽油。","A",""],[280,"Put the sling on the shackle.","将导轨嵌放在轴上。","将套筒放在支杆上。","把吊环钩在钩环上。","C",""],[281,"If the test does not give satisfactory results, do the fault isolation procedure.","试验结果表明，需要实施故障识别程序。","如果测试没有给出满意的结果，执行故障隔离程序。","如果测试结果不满足，启动故障探测程序。","B",""],[282,"Examine the wing tank internally.","检查机翼油箱内部。","间歇地检查机翼油箱。","给油箱做深入式测试。","A",""],[283,"Drill a hole at the intersection of the two lines.","打磨两条线之间的孔洞区域。","在两条线的交点上钻一个孔。","通过孔洞排空两条管路。","B",""],[284,"You can stow life vests in the space under the seats.","你能在座椅下方的位置取出救生衣。","你能躲在座椅下面的空间来逃生。","你可以将救生衣装在座椅下方的空间内。","C",""],[285,"The trailing edge flaps are more than 25 units.","后缘襟翼有25个以上的组件。","后缘襟翼超过25个单位。","前缘襟翼超过25个单位。","B",""],[286,"Two sensors are on the top of the aft lock link.","两个电感器在后锁连杆上方工作。","两个传感器位于后锁连杆的顶部。","两个探测器在杆锁定位的后上方。","B",""],[287,"The table that follows shows the data.","表格遵循以下显示的数据。","以下表格显示该数据。","后面的桌子上放着数据。","B",""],[288,"Lubricate the seal before its installation.","安装前先润滑密封件。","安装前先把润滑油进行密封。","在设备前面密封润滑油。","A",""],[289,"Make an analysis of the oil.","滑油必须要分析。","对滑油进行分析。","已经分析了滑油。","B",""],[290,"Find new troubleshooting procedures.","找到新的故障件。","发现新的排故方法。","找到新的排故程序。","C",""],[291,"Soak the area with warm water.","用温水浸泡该区域。","用温水冲洗该区域。","用温水清洗该区域。","A",""],[292,"Lubricate the o-rings with hydraulic fluid.","把O形封圈浸泡在液压油里面。","防止液压油腐蚀O形封圈。","用液压油润滑O形封圈。","C",""],[293,"Lower the antenna to get access to the cable connector.","降低天线以获得钢索接头。","降低天线以接近电缆接头。","降低风向标以接近钢索接头。","B",""],[294,"Loosen the screws that attach the clamp to the support.","松开卡箍，将螺钉固定到支架上。","松开螺钉，将卡箍固定到支架上。","松开将卡箍固定到支架上的螺钉。","C",""],[295,"Manually override the start sequence.","人工超控起动顺序。","按手册重写起动顺序。","手动覆盖起动序列。","A",""],[296,"Do an overhaul of the No. 2 engine.","对2号引擎进行排故。","对2号发动机进行大修。","对2号发动机进行校验。","B",""],[297,"Do not use other verb tenses that are not approved.","不要使用其他未经批准的动词短语。","不要使用其他未经批准的动词时态。","不要使用其他未经批准的动词词组。","B",""],[298,"Open the circuit breaker.","接通断路器。","打开电路接头。","拔出跳开关。","C",""],[299,"Remove the remaining sealant.","拆卸保留的封严。","移动残留的防渗漏剂。","清除剩余的密封胶。","C",""],[300,"The next check interval is based on the inspection results of this time.","下一个检查内容是基于本次检查结果。","下一次检查间隔是基于本次检查结果。","下一次检查重点是基于本次检查结果。","B",""],[301,"The system to be tested operated abnormally during last flight leg.","将要测试的这个系统在上个航段运转不正常。","该系统要测试上一航段的不正常运行。","在上一航段里该系统被测试为运行不正常。","A",""],[302,"To obey the regulations is very important for aircraft maintenance activity.","对于飞机维修中的行为，法规中规定的要求很重要。","了解法规的要求对于飞机维修来说非常重要。","在飞机维修活动中，遵守法规是非常重要的。","C",""],[303,"The microprocessor cards are interchangeable.","微处理器卡可以更换。","微处理器卡可以互换。","微处理器卡可以改变。","B",""],[304,"Drains let fuel in the vent system return to the tanks.","排放管使通风系统的燃油返回油箱。","将从排气系统返回油箱的燃油排出。","排放通风系统里剩余燃油,返回油箱。","A",""],[305,"The ignition unit is cooled by the air taken from the fan duct.","冷却组件用来冷却风扇管道中的空气。","点火组件是由来自风扇涵道的空气进行冷却的。","加热组件是在风扇涵道的空气里进行冷却的。","B",""],[306,"It is a must to check the relevant pump when metal chips are found.","当有金属碎片时必须检查临近的泵。","当发现金属痕迹时，必须检查所有的泵。","当发现金属碎屑时，必须检查相应的泵。","C",""],[307,"Make sure the girt bar is not engaged in the floormounted escape slide brackets.","确保束缚杆没有与安装在地板上的逃离滑梯支架啮合。","确保束缚杆没有装在地板上的逃离滑梯支架上。","确保束缚杆没有与在地板上的逃离滑梯支架对齐。","A",""],[308,"The system must be deactivated in order to prevent the thrust reverser from operating accidentally.","该系统必须启动以防止反推操作故障。","必须对该系统进行排故以防止反推操作故障。","该系统必须被限动，以防止反推意外工作。","C",""],[309,"During the APU operation, examine the oil temperature sensor for signs of oil leakage.","在APU运转过程中，如出现滑油渗漏，检查滑油温度传感器。","在APU运转过程中，检查滑油温度传感器的滑油渗漏程度。","在APU运转过程中，检查滑油温度传感器有无滑油渗漏迹象。","C",""],[310,"This index helps you find the applicable STE rules related to different specific subjects.","此说明帮助您找到相关的适用STE规则和不同特定主题。","此索引帮助您找到与不同特定主题相关的适用STE规则。","此指数可以帮助您找到不同于特定主题相关的适用STE规则。","B",""],[311,"The symbol means all or most of the rules in that section.","该符号指该章节的全部或大部分规则。","该索引指本部分的全部大部分规则。","该内容包括那个部门的全部或大部分规则。","A",""],[312,"The writing rules cover aspects of grammar and style. The dictionary gives the general words that a writer can use.","写作规则包括语法和文体观点。字典给出了撰写人可以使用的一般词汇。","写作规则包括语法和文体方面。字典给出了撰写人可以使用的一般词汇。","写作规则包括语法和文体细则。字典给出了撰写人可以使用的全体词汇。","B",""],[313,"The surge tank drain check valve also prevents fuel flow from main tank 1 and main tank 2 to the surge tank.","通气油箱排放单向活门也防止燃油从1号和 2号主油箱流到通气油箱。","通气油箱排放检查活门也帮助1号和2号主油箱燃油流到通气油箱。","通气油箱排放单向活门也允许燃油从1号和 2号主油箱流到通气油箱。","A",""],[314,"Shutoff the airflow in the air conditioning ducts to be inspected.","关闭空调管道中的气流以备检查。","关断待检查的空调管道中的气流。","在空调管道中阻断气流为检查做准备。","B",""],[315,"The ventilation system uses differential pressure to pull air out of the airplane.","通风系统使飞机产生不同的压力从而将废气排出。","飞机利用通风系统将空气排出机外。","通风系统利用压差将空气排出飞机。","C",""],[316,"Where possible and practical, language and writing style obey the rules and the dictionary of STE.","在可行的情况下，语言和书写风格要遵守相应的规则和STE字典。","在可能和实际的情况下，语言和写作风格要遵守STE的规则和字典。","在切实可行的情况下，STE字典和规则要遵守其语言及书写风格。","B",""],[317,"Isolate the section that is causing the trouble.","隔离引起故障的部分。","隔离部件产生了故障。","引起故障的部分已经被隔离。","A",""],[318,"Some abbreviations of parts of speech are changed to agree with standard abbreviations.","变更一些词性的缩写，使其与标准缩写一致。","一些词性缩写的变化与标准缩写一致。","更新标准缩写使其满足一些词性缩写变更的要求。","A",""],[319,"Remove the primer finish around the mating surface area of the adapter plate.","拆下接合表面漆层周围的转接板。","去除转接板接合面周围的底漆涂层。","拆卸转接板来去除接合面周围的面漆。","B",""],[320,"If certificated in more than one category, the weights, with any restrictions, shall be given for each category.","如果获得一个以上的类别认证，则每一类别的重量均应给予限制。","如果获得的认证多于一个类别，则每一类别的重量均须加以限制。","如果在一个以上的类别中获得认证，则各类别重量，连同任何相关限制，都应针对各类别给出。","C",""],[321,"The abnormalities to be included in this section shall be determined by the handbook producer.","本节中包含的异常应由手册编写者确定。","手册的起草者可以将异常情况编入此章节。","手册的生产商可以根据异常情况决定是否将其编入此章节。","A",""],[322,"The aircraft may be maintained in accordance with the latest information issued by the manufacturer.","飞机的维护信息必须与制造商提供的最近信息一致。","飞机可根据制造商发布的最新信息进行维修。","根据厂家最近出版的维修信息对飞机进行修理。","B",""],[323,"To facilitate troubleshooting, repair of circuits, and replacement of components, an identification and coding system should be","应该将认证和识别系统用于故障排除，线路图修正和部件的更换。","应使用鉴定和译码系统帮助排故、电路修理和附件更换。","为了便于排故、电路维修和部件更换，应使用标识和编码系统。","C",""],[324,"Make sure the sealant is continuously squeezed out along the edges of the contact surfaces.","确保密封剂被完全挤出接触面边缘。","确保沿接触面边缘持续涂抹封严胶。","确保封严胶沿接触面边缘不断挤出。","C",""],[325,"Components replacement are not available for the landing gear retraction system and the applicable indication system in this recommended list.","在此推荐清单中，更换部件对于起落架收放系统和其相关的指示系统来讲是不合理的。","在此推荐清单中，起落架收放系统和适用的指示系统没有可更换的部件。","此推荐清单不能用于起落架放下系统部件更换但适用于指示系统。","B",""],[326,"Make sure that the AC CONNECTED and NOT IN USE lights on the P36 panel are illuminated.","确保P36面板上的“交流已连接”及“未使用” 指示灯点亮。","确保交流电已连接，并且P36面板上的“未使用”指示灯处于点亮状态。","确保P36面板上的“交流已连接”指示灯点亮，但其并未使用。","A",""],[327,"Examine the flow control orifice and make sure the restrictor holes are free from blockage and contamination.","检查流量控制管路，避免节流孔发生堵塞或被污染。","检查节流孔，避免流量控制管路发生堵塞和出现污染物。","检查流量控制孔，确保节流孔无堵塞和污染。","C",""],[328,"STE is a living language and needs feedback from the users to improve it on a continuous basis.","STE是一种活的语言，需要用户的反馈来不断改进。","STE是一种生活的语言，需要用户的培育来不断验证。","STE是一种活的语言，需要用户的输入来不断应用。","A",""],[329,"Always use these words with their approved meanings.","避免使用这些词来表达他们论证过的意思。","一定要使用这些词的批准的意思。","一定要用这些词来表达他们认可的方法。","B",""],[330,"The listed technical names are only examples.","列出了技术名称一个示例。","列出的技术员名称只是示例。","列出的技术名称只是示例。","C",""],[331,"This is not the complete list of all possible technical names.","这并不是所有可能的技术名称的完整列表。","这不是所有可能的技术名称的完成列表。","这不是所有可能的技术员名称的完整列表。","A",""],[332,"Keep the backup file in a safe area.","把返回文件放在安全的地方。","把备份文件放在安全的地方。","把备份文件放在安全的柜子中。","B",""],[333,"The laptop has these primary parts:","笔记本电脑有以下主要部件","笔记本电脑有以下初级部件","笔记本电脑有以下仿制部件","A",""],[334,"Install the spacer between the two washers.","在两个垫圈之间安装间隔装置。","在两个清洗器之间安装垫片。","在两个垫圈之间安装垫片。","C",""],[335,"Apply grease to the fasteners.","在快速齿轮上涂抹润滑脂。","按照紧固件来申请润滑脂。","给紧固件涂上油脂。","C",""],[336,"Do not go into the engine test area without approval.","未经保护，请勿进入发动机测试区域。","未经允许不得进入发动机试车区域。","未经批准，请勿进入发动机测试控制中心。","B",""],[337,"Send the part to the overhaul shop.","将备件送到修理厂。","将零件送至大修商店。","将部件送到大修车间。","C",""],[338,"Put a transparent sheet of plastic on the surface.","在表面放置一块透明塑料片。","在外面放置一块复合材料薄片。","将一块强化塑料置于部件表面。","A",""],[339,"Make sure that the transponder transmits the signal correctly.","确保应答机正确发送信号。","确保发射机正确发送信号。","确保转换器正确接收信号。","A",""],[340,"Only approved personnel must operate the brakes.","授权人员必须仅操作刹车。","务必仅由授权人员操作刹车。","授权人员只能按要求操作刹车。","B",""],[341,"Make sure that the lock nut touches the spring.","确保自锁螺母靠近弹簧。","确保锁定螺母接触弹簧。","确保弹簧顶紧锁螺母。","B",""],[342,"Torque the plug to 6 Nm.","拧紧堵头至6牛顿。","给堵头磅力矩至6牛米。","测量堵头拧紧力为6牛顿米。","B",""],[343,"The vertical stabilizer is installed on the top of the fuselage tail section.","垂尾顶部安装有垂直安定面。","机身后段顶部安装有垂尾。","垂直安定面安装在机身尾段顶部。","C",""],[344,"A number in the top left corner of the display refers to a related page.","显示器顶部和左侧角落的数字指向相关页面。","显示器左上角的数字代表手册对应页码。","显示器左上角的数字代表相关页面。","C",""],[345,"The tolerance is plus or minus 0.2 mm.","将测量误差值控制在正或负0.2毫米内。","误差为正负0.2毫米。","标准公差尺寸为正负 0.2米。","B",""],[346,"To install the indicator, tilt it rearward.","安装指示器时将其向后方倾斜。","为了安装指示器，应将其向后移动。","安装指示器时将其向前移动。","A",""],[347,"Measure the time necessary for the pressure to decrease.","测量压力下降所需时间。","必须测量压力下降时间。","压力下降所需时间是可以测量的。","A",""],[348,"The time between clicks must be 20 seconds.","每间隔20秒点击一次。","咔哒声的时间间隔必须为20秒。","必须将咔哒声的时间间隔调整为20秒。","B",""],[349,"Make sure that there is tension in the lockwire.","确保钢索张力正常。","确保锁定线束绷紧。","确保保险丝有张力。","C",""],[350,"Make sure that the doors are closed during the pressurization test.","在释压测试期间，不得开启舱门。","在增压测试期间，确保舱门关闭。","进行水压测试时，确保舱门关闭。","B",""],[351,"Make sure that the fluid that goes through the tube has no bubbles.","确保流经管路的液体没有气泡。","确保管路渗漏出的油液没有气泡。","确保液压油通过管路，且没有产生气泡。","A",""],[352,"Interconnects to other systems should be plainly noted.","应明确指出与其他系统的互连。","应正确指出与其他系统的联系。","应注明与其他系统的关系。","A",""],[353,"In the latter case, the title shall be \"Pilot's Operating Handbook\".","在后面的盒子中，标题应为“机长操作手册” 。","后一种情况时，标题应为“飞行员操作手册” 。","后一种情况时，标题应为“机长操作手册”。","B",""],[354,"Pages of permanently bound Handbooks need not be dated.","永久装订的手册页无需注明日期。","临时装订的手册页无需注明日期。","临时装订的手册页无需注释。","A",""],[355,"Adjust the linkage again after the inspection.","检查后再次拉长连杆。","测试后再次移动连杆。","检查后再次调节连杆。","C",""],[356,"The circuit breakers are installed on the rear of the unit.","跳开关安装在组件的前部。","跳开关位于组件侧面。","跳开关安装在组件的后部。","C",""],[357,"Find the cause of the incorrect indication.","找出正确显示的来源。","找出错误显示的原因。","找出错误显示的位置。","B",""],[358,"Record all repairs to the skin surface.","记录对蒙皮表面进行的所有修理。","记录对蒙皮封严进行的所有修理。","记录对蒙皮损伤进行的所有处理。","A",""],[359,"If the failure occurs regularly, do a system test.","如果故障频繁出现，进行系统测试。","如果故障定期出现，进行系统测试。","如果故障随机出现，进行操作测试。","B",""],[360,"MAKE SURE THAT THE TOILET ASSEMBLY FLUSHES CORRECTLY.","确保厕所组件正确冲洗。","确保厕所马桶正常工作。","确保厨房组件正常工作。","A",""],[361,"Do the procedure that follows.","执行所有的程序。","执行以下程序。","执行以上程序。","B",""],[362,"MAKE SURE THAT THE RODS HAVE SUFFICIENT CLEARANCE.","确保杆之间有合适的间隙。","确保杆之间有合适的角度。","确保杆之间有足够的间隙。","C",""],[363,"The protective paint will prevent corrosion for six months.","保护漆将防止腐蚀达6 个月。","保护涂层将防止锈蚀达6个月。","保护漆将保护腐蚀达6 个月。","A",""],[364,"STE can be a valuable support for technical translation.","STE对技术翻译来说是毫无意义的。","STE对技术翻译来说是宝贵的支持。","STE是对技术文件理解的宝贵支持。","B",""],[365,"If the meaning changes, use a different construction.","如果情况发生变化，则使用不同的材料。","如果情况发生改变，则使用不同的建筑物。","如果意思有变化，则使用不同的结构。","C",""],[366,"Only use technical verbs as verbs, not as nouns.","技术动词既可以用作动词，也可以用作名词。","技术动词只能用作动词，不能用作名词。","技术动词和动词的用法相同，与名词不同。","B",""],[367,"The distribution system has these functions.","供给系统有这些用处。","分散系统有这些功能。","分配系统有这些功能。","C",""],[368,"Provide ventilation for lavatories and galleys.","为卫生间和厨房提供冷气。","为卫生间和厨房提供暖气。","为卫生间和厨房提供通风。","C",""],[369,"The passenger conditioned air distribution gets air from the mix manifold.","乘客空调供给从混合总管处获得空气。","乘客空调分配从混合总管处获得空气。","乘客空调分配从混合软管处获得空气。","B",""],[370,"This enables better thrust management and decreases fuel consumption.","这个能使推力管理更好，并且能够减少燃油消耗。","这个能使推力管理更好，并且能够减少燃油吸收。","这个能使更好的推力被应用，并且能够减少燃油消耗。","A",""],[371,"Use the reset pushbutton to reset the elapsed time.","用设置开关以重置运行时间。","用重置按钮以重置运行时间。","用重置按钮以重置格林威治时间。","B",""],[372,"The seat height lock mechanism controls seat height.","座椅锁定高度装置控制了座椅高度。","座椅长度锁装置控制座椅长度。","座椅高度锁机械装置控制座椅高度。","C",""],[373,"It is necessary to clean the filter periodically.","需每隔一年就清理一下过滤器。","有必要持续清理过滤器。","有必要定期清理过滤器。","C",""],[374,"Two semicircular flappers control air flow.","两个半圆形的挡板控制空气流。","两个半导体的金属圈控制空气流。","两个半圆形的金属圈控制空气流。","A",""],[375,"Care must be taken not to damage the firewall cover.","必须要注意不要损坏防火墙罩。","小心损坏火墙盖子。","核心必须要带走以不损坏防火墙罩。","A",""],[376,"It has a single shaft and operates at a constant speed.","它有一个简单的轴承并且操作在一个常规的速度。","它有一个简单的轴承并且以恒定速度运转。","它有单轴并且以恒定速度运转。","C",""],[377,"Tighten the coaxial connectors (hand tight plus 1/8 turn).","拧紧这些同轴接头（用手上紧再1/8转）","拧紧这些同轴接头（用手上紧少1/8转）","拧紧这些同线路接头（用手上紧少1/8转）","A",""],[378,"Controls in the flight compartment permit selection of temperature and flow rates.","驾驶舱的控制允许选择温度和流速。","在飞行舱的控制允许选择温度和流速。","驾驶舱的控制允许选择温度和流动方向。","A",""],[379,"The cover, when down, is a guard for the switch in the ON position.","盖子朝下的时候，是开关在开位的一种保护。","封面在下面的时候，是开关在开位的保险。","盖子朝下的时候，是开关在开位的保险。","A",""],[380,"The flight crew can use the flight director commands to control the attitude of the airplane.","机组能用飞行指令需求来控制飞机的姿态。","机组能用飞行指引指令来控制飞机的高度。","机组能用飞行指引指令来控制飞机的姿态。","C",""],[381,"All revision numbers and dates shall be removed from pages.","所有改版数量和日期都应该从页面上删除。","所有版本号和日期都应该从页面上删除。","所有改版次数和日期都应从页面上删除。","B",""],[382,"Each page shall bear a page number and date of issue or revision at the bottom.","每页底部应标明页码和发行日期或修订日期。","每页都应有页码和日期或改版日期。","每页都应有页码，并且日期或改版信息在底部。","A",""],[383,"Make sure that equipment is cleared of this area.","确保这片区域的设备都清空了。","确保这个区域的设备都已打扫干净。","确保那台设备在这个区域里是收好的。","A",""],[384,"Relatively simple units may not require description and operation, and/or troubleshooting information.","对相对简单的部件可能不需要描述和操作说明、和/或排故信息。","对简单部件不需要描述就可以操作和/或排故。","对相对容易的部件可以不需要描述和操作，只需要排故信息。","A",""],[385,"In an emergency, obey the cabin crew without question.","在紧急情况下要无条件的服从乘务人员。","在紧急情况下可以向乘务人员提出问题。","在紧急情况不要向乘务人员提出问题。","A",""],[386,"For Handbooks that are not FAA Approved Airplane Flight Manuals, make the following statements.","对于非FAA批准的飞机，其声明要写在飞行手册中。","对非FAA批准的飞机飞行手册，做如下声明。","在非FAA批准的飞行手册中要包括以下声明。","B",""],[387,"In some cases, wires are color coded and these should be indicated on the wiring diagram.","在某些情况下，导线是以颜色编码的，这些情况应在接线图上标明。","在某些情况下，导线的颜色是喷涂上去的，在线路图上标出了。","在某些情况下，线路图上会标出以颜色区分的导线分布情况。","A",""],[388,"Navigation system information is displayed on the primary flight displays.","导航系统信息在主飞行显示器显示。","导航系统信息在辅助飞行显示器显示。","导航系统信息在主维修显示器显示。","A",""],[389,"This Section shall contain a legible statement in a prominent location to the effect that the Airworthiness Limitations Section is FAA approved.","在本节显著的位置应包括一个清楚的声明，内容是适航限制部分由FAA批准。","当本节很显著标示出适航限制部分，这说明FAA批准了其影响。","本节应在显著位置包括一份清晰的声明，说明适航限制部分的影响是FAA批准的。","A",""],[390,"Airworthiness Directive is procedure that must be used when performing maintenance on an aircraft.","适航指令是从事飞机进行维修时必须使用的程序。","在航空器上执行适航指令时，必须阅读本程序。","适航指令必须是对飞机维修有用的程序。","A",""],[391,"Examine all components, hydraulic fittings and connecting lines.","检查所有的部件和液力管路连接。","检查所有的部件,液力接头和连接管路。","连接全部零件和液力管路。","B",""],[392,"Write only one instruction in each sentence unless two or more actions occur at the same time.","每条指令用一句话写出，除非有两个或更多的动作。","每句话仅写一条指令，除非有两个或更多的动作同时发生。","每条指令除非有两个或更多的动作同时发生，否则仅用一句话写出。","B",""],[393,"During the approach to the runway, deviation pointers in the course indicators show the pilot in which direction the aircraft must go.","在接近跑道过程中，偏差指针在航向指示器上显示飞行员正在朝哪个方向飞行。","在接近跑道过程中，飞行员必须朝着航向指示器偏航指针的方向飞行。","在接近跑道过程中，航向指示器的偏差指针向飞行员显示飞机必须向哪个方向飞行。","C",""],[394,"A modular engine construction is used on all modern aircraft.","现代飞机都安装单元体结构的发动机。","一个铸造结构的发动机安装在现代飞机上。","一个整体发动机安装在所有现代飞机上。","A",""],[395,"Put the container below the drain valve.","将容器置于排放活门下方。","将排放活门置于油箱下方。","将容器从排放活门下方移开。","A",""],[396,"Examine the bottom skin panels of the fuselage for cracks.","检查机身蒙皮盖板的底部有无裂纹。","检查底部蒙皮盖板和机身有无裂纹。","检查机身底部蒙皮盖板有无裂纹。","C",""],[397,"To prevent unwanted friction, polish the surface.","为防止外来物摩擦，对表面抛光。","为防止不必要的磨损，对表面进行打磨修理。","对表面进行抛光以防止不必要的磨损。","C",""],[398,"Make sure that the pressure is less than 30 psi.","确保压力不低于30磅每平方英寸。","确保压力小于30磅每平方英寸。","确保压力不高于30磅每平方英寸。","B",""],[399,"Replace the slide valve if its surface is rough.","更换滑阀，确保其表面光滑。","如果滑阀表面粗糙，则将其更换。","如果活门表面粗糙，则更换其滑动桶。","B",""],[400,"Unfold the sheeting carefully.","小心地展开薄板。","小心地合上铝片。","小心地打开钢片。","A",""],[401,"Install the cable through the guide tube below the cabin floor.","将钢索穿过导管至客舱地板下方。","安装钢索，将其穿过座舱地板下方的导管。","通过驾驶舱地板下方的导管安装线束。","B",""],[402,"Cure the sealant at a constant temperature.","在室温固化密封胶。","恒温固化密封胶。","常温下确保密封胶固化。","B",""],[403,"If you get an undemanded movement, do a test of the system.","如果你得到了一个不需要的移动，做系统测试。","对于非指令运动，需要使用该系统进行测试。","出现非指令运动时，对系统进行测试。","C",""],[404,"Make sure that the two pistons extend equally.","确保两个活塞伸出长度相等。","确保两个作动筒同时伸出。","确保同时放出两个活塞。","A",""],[405,"A guard on the control switch of the pump prevents accidental operation.","对泵的控制电门进行保护可以防止误操作。","泵的控制电门可以对误操作进行保护。","泵的控制电门上的保护装置可以防止意外操作。","C",""],[406,"Make sure that the skin is not damaged.","确保蒙皮未受损伤。","确保皮肤未被侵蚀。","确保蒙皮未划伤。","A",""],[407,"You can replace a large number of units during engine installation.","你需要在安装发动机时更换大量零件。","更换发动机时，你可以安装大量部件。","在发动机安装时可能更换大量部件。","C",""],[408,"Disconnect the tow bar from the vehicle.","将牵引杆连接到车辆上。","使用车辆断开牵引杆。","将牵引杆从车辆端脱开。","C",""],[409,"Do not use fuel with unknown properties.","不要加注过量燃油。","不要使用未知性能的燃油。","不要使用性能未知的油液。","B",""],[410,"Remove the remaining sealant from the floor covering.","从地板护盖上去除剩余的密封胶。","保留地板护盖上残存的溶剂。","去除地板护盖上剩余的溶剂。","A",""],[411,"Make sure that the replacement has the correct dimensions.","确保放置正确尺寸的部件。","确保更换的部件尺寸正确。","确保更换的部件位置正确。","B",""],[412,"If there is a report of damage, do an inspection.","如果有损伤报告，要进行检查。","检查后发现有损伤。","如有损伤迹象，进行检查。","A",""],[413,"Put the removed part on a clean surface.","把损伤的零件放在干净的地方。","把拆下的零件放在隔离的表面上。","将拆下的零件放在干净的表面上。","C",""],[414,"The metering plug decreases the fuel flow.","计量塞增加燃油量。","计量塞改变滑油流量。","计量塞减少燃油流量。","C",""],[415,"An incorrect connection will cause damage.","松散接头会造成损伤。","错误连接会造成损伤。","损伤的原因是松散连接。","B",""],[416,"If there is no contamination, start the operation again.","如果没有污染物，重新开始操作。","如果那里无异物，重新开始操作。","重新开始操作后，无污染物。","A",""],[417,"Rub the surface with a clean cloth.","用干净的毛巾清洁表面。","用干净的布擦表面。","用干布擦表面。","B",""],[418,"Soak the element for four hours.","浸泡元件四个小时。","冲洗元件四个小时。","打磨元件四个小时。","A",""],[419,"Put on goggles to prevent injury to your eyes.","护目镜的功能是避免灼伤眼睛。","戴上护目镜以防止伤害眼睛。","放在护目镜上以避免灼伤眼睛。","B",""],[420,"Do these two steps at the same time.","分步执行这两个步骤。","依次执行这两个程序。","同时做这两个步骤。","C",""],[421,"Make sure that you do not cut the control cable.","确保没有剪断操纵钢索。","确保没有关断控制电源。","确保没有连接控制电缆。","A",""],[422,"Before you do servicing of the hydraulic system, isolate it.","隔离液压系统之前，做勤务。","在勤务液压系统之前，将其隔离。","在增压液压系统之前，先将其隔离。","B",""],[423,"Repair the surfaces that have scratches.","修复所有凹坑的表面。","修复有腐蚀的表面。","修复有划痕的表面。","C",""],[424,"Engines 1 and 2 supply hot air to their related wings.","1号和2号发电机为其对应的机翼供电。","1号和2号发动机为其对应的机翼提供热空气。","1号和2号发动机为相关的机翼释放热空气。","B",""],[425,"It sets forth manufacturer recommended retirement times for","它指出了零件或组件的制造商的建议在翼时间。","它给出了制造商建议的零件或组件退役时间。","它说明了制造商推荐零件或组件的报废时间。","C",""],[426,"Engage the gear wheel on the splined shaft.","将齿轮接合到花键轴上。","将起落架轮子接合到键轴上。","将传动装置接合到轴键上。","A",""],[427,"Align the drill until it is perpendicular to the surface.","实施训练，直到熟练操作舵面。","对准钻头，直到它与表面垂直。","安装钻头，直到它与表面平齐。","B",""],[428,"Do not make kinks in the cables.","不要使钢索散开。","不要使电缆扭结。","不要使导线绞缠。","B",""],[429,"Damage can occur to the pump if there is not sufficient oil in the reservoir.","如果油箱中不是所需的油液，可能会使泵损坏。","如果油箱中的油量过多，可能会使泵损坏。","如果油箱中的油量不足，可能会使泵损坏。","C",""],[430,"Make sure that drag struts do not obstruct landing gear.","确保拉力连杆不会卡住起落架。","确保阻力支柱不会遮蔽起落架。","确保阻力撑杆不会阻碍起落架。","C",""],[431,"Do not install shims over 0.02 mm thick.","不要安装精度超过0.02 mm的垫片。","不要安装厚度超过0.02 mm的填隙片。","不要安装高度超过0.02 mm的衬垫。","B",""],[432,"Put the antenna through the top of the slots.","将线路穿过线槽顶部。","将天线穿过基座顶部。","将天线穿过插槽顶部。","C",""],[433,"Isolate the defective portion of the circuit.","区分电路的相关部分。","隔离电路的故障部分。","断开电路的失效成分。","B",""],[434,"If the valve opening is premature, stop the test.","如果活门过早开启，停止测试。","如果活门已经开启，停止测试。","如果活门的开启时机未到，停止测试。","A",""],[435,"Using the prescribed oil, replenish the oil tank.","使用特定的的滑油，添加到滑油箱。","使用规定的滑油，补充滑油箱。","使用预订的滑油，冲洗滑油箱。","B",""],[436,"Probe the tube to find the blockage.","使用探针检查管子以找出堵塞物。","检查探头以确定是否堵塞。","仔细检查管道以清除堵塞。","A",""],[437,"Use the torque wrench to tighten the bolts progressively.","使用力矩扳手间隔拧紧螺栓。","使用扭力扳手按顺序拧紧螺栓。","使用扭矩扳手逐步拧紧螺栓。","C",""],[438,"Explain how to recognize potential problems and handle emergencies.","如何解释处理潜在问题和紧急情况。","解释如何识别潜在问题和处理紧急情况。","可能的问题和紧急情况需要得到解释。","B",""],[439,"All Supplements may be issued to all owners of the airplane model covered by the Handbook.","所有补充项目都可以发给手册中包含的全部飞机型号的所有者。","所有附录都可以发给涵盖在手册中的所有型号飞机的所有持有者。","所有补充材料都可以发给手册所涵盖的飞机机型的全部所有者。","C",""],[440,"Do not remove dowel pins unless required in complying with Continuing Airworthiness Inspection Number 5340-04.","除非符合持续适航检查大纲5340-04的要求，否则不要拆下燕尾榫。","不要拆卸定位销，除非符合持续适航检查编号5340-04的要求。","直到符合持续适航检查编号5340-04的要求才能拆下定位销。","B",""],[441,"Print all pages except wiring diagrams and foldouts on both sides.","双面打印除线路图和折页外的所有页。","双面打印除线路图外的的所有折页。","除了折叠的线路图外，双面打印所有页面。","A",""],[442,"The position of the word in the sentence will tell you its function and its meaning, because verbs and adjectives have different positions.","你可以根据单词在句子中的功能和意思了解它的位置，因为动词和形容词的位置不同。","因为动词和形容词在句子中的位置不同，你可以根据单词的作用和意思来确定它的位置。","单词在句子中的位置可以告诉你它的功能以及它的意思，因为动词和形容词有不同的位置。","C",""],[443,"Maximum Operating Limit Speed is the speed limit that may not be deliberately exceeded in normal flight operations.","最大运行极限速度是指在正常飞行中不能故意超过的速度限制。","最大极限运行速度是指飞机在正常飞行中不能超过的速度限制。","最大极限运行速度是指飞机在正常飞行中不能缓慢超过的速度限制。","A",""],[444,"No abbreviations may be used unless they are universally meaningful.","不能使用缩写，除非有意义。","不能使用缩写直到它们有通用意义。","除非缩写具有普遍意义，否则不得使用缩写。","C",""],[445,"The originators of the change forms are usually notified of the related STEMG assessments and decisions.","变更表格的发起者通常会通知相关的 STEMG来进行评估和表决。","变更表格的发起者通常会被通知相关的 STEMG评估和决定。","相关的STEMG评估和决定会告知发起者表格进行了变更。","B",""],[446,"The page number shall be in the lower right corner and the date of issue in the lower left corner.","页码在右下角，发行日期在左下角。","页码在左下角，颁发日期在右下角。","颁发日期在右上角，页码在左下角。","A",""],[447,"A revision means a modification of information in an existing manual.","改版是指对现有数据进行更新。","手册修订是指对其内容进行升级更新。","修订是指对现有手册中信息的修改。","C",""],[448,"The pressure decreases while the tires become cool.","轮胎冷却后，气压降低。","气压降低，而导致机轮冷却。","气压降低的同时，而轮胎逐渐冷却。","A",""],[449,"Make a line on the blade.","用刀片画一条线。","在刀刃上画一行。","在叶片上画一条线。","C",""],[450,"Use the left opening for easy access.","使用左边的开口，以方便接近。","打开剩下的通道，以方便访问。","通过右边的开口，以方便访问。","A",""],[451,"Increase the temperature gradually.","快速升高温度。","逐渐升高温度。","瞬时升高温度。","B",""],[452,"Replace the insulation blankets that show chafing.","更换有摩擦的导热垫。","更换有磨损的隔热毯。","更换有晃动的绝缘板。","B",""],[453,"Reinforcement plates make the lap joints stronger.","膝盖连接处使钢筋板更加强劲。","重叠接头使加固板强度更大。","加强板可以增加搭接处的强度。","C",""],[454,"This is a good procedure to remove paint.","这是一个很好的喷漆方案。","这是一个很好的除漆程序。","这是一个很好的调色计划。","B",""],[455,"Make sure that the unit operates satisfactorily.","确保装置运转良好。","确保装置满足要求。","确保组件是令人满意的。","A",""],[456,"Do not tighten the bolts with too much force.","不要给螺栓施加过大力矩。","安装螺栓时不要用太大的力。","不要用太大的力来拧紧螺栓。","C",""],[457,"Significant opinions concerning compliance with the Specification shall be published.","与本规范的符合性相关的重要意见应予以公布。","对于和本规范相抵触的重大意见应予以公布。","应发布符合本规范的重要议题。","A",""],[458,"Words often have many different meanings in English.","单词在英语中通常有许多不同的意思。","词组在英语中通常有许多难的意思。","单词在英语中通常有许多难的含义。","A",""],[459,"Cut the cable into three equal lengths.","将钢索拼成三段那么高。","将电缆剪成三等份那么宽。","将钢索剪成等长的三段。","C",""],[460,"The primary function of this unit is to control the fuel flow.","这个单元的主要函数是控制燃油流动。","这个装置的主要功能是控制燃油流量。","这个组件的辅助功用是控制燃油流动。","B",""],[461,"Polish the surface until it is very shiny.","抛光表面，直到它非常有光泽。","打磨表面，直到它非常薄。","在表面非常薄之前润色它。","A",""],[462,"The armed position is the usual position of the switch.","武装位置是开关的通常位置。","手臂对着的位置是开关的通常位置。","该电门通常放置在预位位置。","C",""],[463,"A flight starts when the air mode is sensed for longer than 30 seconds.","空中模式设定30秒后飞行开始。","飞行开始30秒后可以进入空中模式。","当探测到空中模式超过30秒,飞行开始。","C",""],[464,"The flight compartment gets conditioned air from the left pack and the mix manifold.","驾驶舱从左侧空调组件获得空调空气，并在总管里混合。","驾驶舱从左侧空调组件和混气总管获得空调空气。","驾驶舱从左侧空调组件和混合总管获得增压空气。","B",""],[465,"The air goes through riser ducts and up side walls to an overhead distribution duct.","空气流经立管并向上至侧壁和头顶分配导管。","空气通过立管和上方管壁流入头顶交输总管。","空气通过立管和上方侧壁流入头顶分配导管。","C",""],[466,"The forward and aft cargo electronic units are identical.","前、后货舱电子组件是相同的。","前、后货舱电子组件是可识别的的。","前、后客舱电子组件是可用的。","A",""],[467,"For some words, there are notes that tell you to use other approved alternatives or a different construction.","某些词会有注释告诉你使用其他批准的专用词汇或不同的形式。","某些词会有注释告诉你使用其他批准的更佳的词汇或不同的结构。","某些词会有注释告诉你使用其他批准的替代词汇或不同的形式。","C",""],[468,"The manufacturer recommends that you prepare the mixture in an area with good","制造商要求使用良好的气流在一个区域内制备混合物。","制造商建议在通风良好的区域制备混合物。","制造商强调良好的气流区域可以制备混合物。","B",""],[469,"Different wordings are used for tightening the bolts.","拧紧螺栓时使用不同的措辞。","使用不同的扳手拧紧螺栓。","拧螺栓时使用不同的扭矩。","A",""],[470,"When you apply hydraulic pressure, make sure that the lever does not touch the stop (1).","当您提供液压时，确保操纵杆不会接触停止（1）。","当您施加液压时，确保连杆不接触止动块（1）。","当您使用液压时，确保操纵杆不接触止动块（1）。","B",""],[471,"Carry out permanent repair by filling damaged area with potting compound BMS-287 with reference to SRM.","根据结构修理手册进行永久性修理，对损伤部位填充BMS-287 填充剂。","根据故障修理手册进行恢复性修理，对损伤部位填充BMS-287 填充剂。","根据勤务手册进行翻新修理，对损伤部位填充BMS-287填充剂。","A",""],[472,"Left wing number 2 fuel tank access door is deformed.","左大翼二号油箱盖板断裂。","左大翼二号油箱接近门变形。","左大翼二号油箱入口门脱落。","B",""],[473,"Floor beam at body station 360 has moderate corrosion 2 inches in length and 1 inch in diameter.","机身站位360处的地板梁有低度腐蚀（长2英寸，直径1英寸）。","机身站位360处的地板梁有重度腐蚀（长2英寸，半径1英寸）。","机身站位360处的地板梁有中度腐蚀（长2英寸，直径1英寸）。","C",""],[474,"Remove burrs with rotary file in accordance with standard practices and SRM.","根据标准施工手册及结构修理手册里文件的要求除去划痕。","根据标准施工手册及结构修理手册的要求用轮挫磨去毛刺。","根据标准施工手册及结构修理手册的程序除去杂质。","B",""],[475,"Doorstop at forward external fuselage servicing door is protruding.","前外机身勤务门止动点缺失。","前外机身勤务门止动点失效。","前外机身勤务门止动点凸起。","C",""],[476,"DO NOT USE YOUR HANDS TO PREVENT MOVEMENT OF THE LP COMPRESSOR. IF YOU DO, THE LP COMPRESSOR CAN CAUSE YOU INJURY AND CAN CAUSE DAMAGE TO THE EQUIPMENT.","不要用手辅助低压压气机的运动。如果这样做，低压压气机可能会导致人身伤害并损坏设备。","不要用手阻止低压压气机的运动。如果这样做，低压压气机可能会导致人身伤害并损坏设备。","不要用手移动低压压气机。如果这样做，低压压气机可能会导致人身伤害并损坏设备。","B",""],[477,"The fans have thermal switches that protect the fans from overheat damage.","风扇有自动开关用以保护风扇过热受损。","风扇有保护电门用以防止风扇过度受损。","风扇有热电门用以避免风扇过热受损。","C",""],[478,"When the area is sufficiently cool, polish the surface.","当该面积足够凉爽时，喷涂表面。","当该区域足够凉时，抛光表面。","当该区域足够凉时，喷涂表面。","B",""],[479,"Turn the aileron control wheel quickly counterclockwise.","逆时针快速地转动副翼驾驶盘。","顺时针快速地旋转扰流板控制手轮。","逆时针快速地控制副翼操纵机轮。","A",""],[480,"Release the spring tension.","加载弹簧的张力。","释放弹簧的张力。","调整弹簧的伸缩。","B",""],[481,"Fill the tank with new oil.","给坦克更换新的燃油。","用新的滑油灌洗油箱。","给油箱注入新的滑油。","C",""],[482,"Weigh the two parts of the compound.","给化合物的两部分称重。","提取出复合物的两部分。","分离出混合物的两部分。","A",""],[483,"Contamination of cabin air can be an important problem.","货舱空气的不流通是个重要的问题。","客舱空气污染是一个重要的问题。","处理机舱空气是个重要的问题。","B",""],[484,"The maximum permitted difference is 5 mm.","允许的最大差值为 5mm。","最小容差为5mm。","允许的平均偏差为 5mm.","A",""],[485,"Connect the fittings to the hydraulic test bench.","将装置连接到液压测试仪表上。","将配件装到液压试验器上。","将接头连接到液压测试台。","C",""],[486,"Do not print on the back of the title page.","不要打印标题页的后一页。","不要印在扉页的背面。","不要在标题页后面涂改。","B",""],[487,"Total capacity and usable fuel shall be stated.","应说明总容量和可用燃油。","应说明能使用的燃油总容量。","应计算总体积和可用燃油量。","A",""],[488,"Provide a drawing or picture of the instrument panel.","给出控制面板的原理图或图片。","画出娱乐面板的示意图或图片。","提供仪表板的图纸或图片。","C",""],[489,"Relieve system pressure.","降低系统温度。","释放系统压力。","解除系统警告。","B",""],[490,"If in loose-leaf form, use \"standard\",or commonly used page sizes.","如果是活页表，使用“ 标准”或通用的页面布局。","如果发现松动的页面，使用“标准”或通用的装订页。","如果是活页形式，使用“标准”或常用的页面大小。","C",""],[491,"If there is fuel leakage from the couplings, repair them.","如果接头有燃油泄漏，则进行修理。","如果变压器有燃油泄漏，则进行修理。","如果传感器有燃油泄漏，则进行修理。","A",""],[492,"Step 2 is applicable only if the weather is wet.","步骤2仅适用于天气潮湿的情况。","步骤2仅出现在于天气潮湿的情况。","工卡2仅适用于天气潮湿的情况。","A",""],[493,"Put on protective clothing when you use the solvent.","使用危险品时穿上防护服。","使用溶剂时穿上防护服。","使用易感染物品时穿上防护服。","B",""],[494,"Make sure that the bearing is correctly installed.","确保轴承安装正确。","确保部件安装正确。","确保齿轮是正确的安装。","A",""],[495,"Do not open the housing while the electrical power is connected.","连接电源时，不要打开房间。","连接电源时，不要打开房门。","连接电源时，不要打开壳体。","C",""],[496,"The person, who operates the rear winch, must lock the fixture.","操作后绞盘的人，必须锁定调节器。","操作后绞盘的人，必须锁定固定装置。","操作后法兰盘的人，必须锁定固定装置。","B",""],[497,"Measure the width of the crack at the widest point.","在最宽处测量裂纹的宽度。","在最宽处测量凹坑的宽度。","在最宽处测量刮痕的宽度。","A",""],[498,"A filter prevents contamination of the components in the system.","过滤器可防止系统中的部件受到磨损。","过滤器可防止系统中的部件受到污染。","填充剂可防止系统中的部件受到污染。","B",""],[499,"Solvents that stay on the part can cause corrosion.","残留在零件上的溶剂会导致腐蚀。","残留在零件上的油液会导致腐蚀。","残留在零件上的溶剂会导致穿孔。","A",""],[500,"Identify the bellcrank and shaft with marks to prevent incorrect installation.","用标记识别曲柄和轴，以防止安装错误。","用标记识别曲柄和轴，以阻止安装错误。","用标记识别手柄和轴承，以防止安装错误。","A",""],[701,"确保燃油箱正确接地。","Make sure that the fuel tanks are correctly grounded.","The fuel tanks must be grounded.","Make sure that the oil tanks are on the ground correctly.","A",""],[702,"氧化作用很容易发生。","Oxygen occurs occasionally.","Oxidation occurs very easily.","Oxygen happens very easily.","B",""],[703,"使用左侧开口，以便于进入。","You can use the left cut to enter.","Use the left opening for easy access.","Left opening is used to move easily.","B",""],[704,"小心别把酸弄到皮肤上。","Be careful not to get acid on your skin.","Do not get acid on your skin.","You must be careful to get acid on your skin.","A",""],[705,"以下安全措施适用于爆炸物品。","The following safety precautions can be used to avoid explosion.","The safety measures that follow are available to inflammable items.","The safety precautions that follow are applicable to explosive items.","C",""],[706,"如果有粗糙的地方，用砂布清除。","Remove the smooth areas with cotton cloth if you find them.","If you find alligatored areas, remove them with cotton cloth.","If there are rough areas, remove them with emery cloth.","C",""],[707,"如果发现腐蚀，用指定的材料去除。","Removing it with special material is necessary if you find corrosion.","If you find corrosion, remove it with the specified material.","If corrosion is found, change the material to remove it.","B",""],[708,"估计一下所需的数量。","Make an estimate of the necessay quantity.","Make a record of the necessary quality.","Make a note of the necessary quality.","A",""],[709,"为两个电磁活门中的一个供电。","Supply electrical power to both solenoids.","Apply hydraulic power to either of the solenoids.","Apply electrical power to one of the two solenoids.","C",""],[710,"水平条从视野中消失。","The horizontal bar goes out of view.","The vertical bar goes out of view.","The horizontal bar disappears suddenly.","A",""],[711,"如果发现裂缝，请参考下表。","If you find cracks, refer to the table that follows.","If you find dents, refer to the table that follows.","If you find scratches, refer to the table that follows.","A",""],[712,"当压力降低时，提起盖子。","When the pressure decreases, lift the cover.","When the pressure increases, lift the cover.","When the pressure decreases, lift the covering.","A",""],[713,"移动管子以确保内部连接牢固。","Move the hose to make sure that the inner connection is stable.","Move the tube to ensure that the inner connection is loosen.","Move the tube to make sure that the inner connection is tight.","C",""],[714,"不要让压力小于（或大于）20psi。","Do not make the pressure became less than (or more than) 20 psi.","Do not let the pressure become less than (or more than) 20 psi.","Do not let the pressure close less than (or more than) 20 psi.","B",""],[715,"当你用到清洁剂工作时，使用呼吸设备。","When you do work with cleaning agents, use breathing equipment.","When you do work with cleaning fluid, use breathing equipment.","When you do work with cleaning fluid, use breath equipment.","A",""],[716,"在另一个人的帮助下安装盖子。","Install the can with the aid of a second person.","Install the cover with the aid of a second person.","On another's hand,install the cover.","B",""],[717,"用消毒液冲洗管子。","Flush the pipes with a disinfectant solution.","Flush the pipes by a virus solution.","Flush the pipes by a anti-virus fluid.","A",""],[718,"这种化合物能释放有毒的烟雾。","This compound can eliminate poisonous fumes.","This compound can release poisonous fumes.","This composite alloy can release poisonous fumes.","B",""],[719,"在两个螺栓的螺纹上涂抹少量机油。","Make a little oil to the threads of the two bolts.","Apply a small quantity of oil to the threads of the two bolts.","Apply a small quantity of oil to the threads of the two nuts.","B",""],[720,"停止发动机启动程序。","Stop the engine run-up practice.","Stop the engine start procedure.","Stop the engine ignition project.","B",""],[721,"压力值必须高于800千帕。","The temperature value must be more than 800 kPa.","The compression value must be more than 800 kPa.","The pressure value must be more than 800 kPa.","C",""],[722,"给出使用紧急出口的准确指示。","Give precise instructions for using emergency exits.","Give special directions for using urgent exits.","Give accurate data for using urgent exits.","A",""],[723,"为泄漏测试做准备。","Prepare for the built-in test.","Prepare for the leak test.","Prepare for the load test.","B",""],[724,"给电瓶充电。","Charge the battery.","Fill the battery.","Add the battery.","A",""],[725,"计算电路中的电压。","Count the velocity in the circuit.","Compute the current in the route.","Calculate the voltage in the circuit.","C",""],[726,"下载文件，点击这里。","To download the file, click here.","To load the document, click here.","Tap here to get the document.","A",""],[727,"告诉制造商这个问题。","Inform the administration of the problem.","Announce the problem to the operator.","Tell the manufacturer about the problem.","C",""],[728,"更换损坏的零件。","Remove the damaged parts.","Replace the damaged parts.","Repair the damaged parts.","B",""],[729,"飞行安全必须得到保证。","The aircraft safety should be ensured.","The flight safety must be assured.","The navigation safety must be insured.","B",""],[730,"姿态指示仪指示飞机相对于地平线的姿态。","Altitude meter shows the aircraft altitude relative to the horizon.","Attitude meter shows the aircraft attitude relative to the horizon.","Altitude meter shows the aircraft altitude relative to the level.","B",""],[731,"泵安装在液压马达后面。","The pump is installed behind the hydraulic motor.","The gearbox is installed behind the pneumatic motor.","The hydraulic motor is installed behind the pump.","A",""],[732,"清洁轮子后，用压缩空气吹干。","When wheel is dried, clean with the compressed air.","When wheel is cleaned, dry with the compressed air.","When wheel is cleaned, dry with the impressed air.","B",""],[733,"这个钢板长1.5米，厚 3/8厘米。","The steel plate measures 1.5 metres long and 3/8 centimeter thick.","The steel plate measures 1.5 metres long and 3/8 decimeter thick.","The aluminum plate measures 1.5 metres long and 3/8 decimeter thick.","A",""],[734,"定期检查仪表的准确性。","Timely check the instruments for accuracy.","Instuments shuld be periodically checked for accuracy.","Timely check the instruments if it is accurate.","B",""],[735,"故障代码中的第一对数字表示相应的ATA 章。","ATA chapter is indicated by a pair of the digits of the first fault code.","ATA chapter is indicated by latest pair of the digits of the fault code.","The first pair of the digits of fault code indicates the applicable ATA chapter.","C",""],[736,"冲压空气涡轮位于右后机身整流罩内。","Turbine press air is in the aft right body fairing.","The ram air turbine is located in the aft right body fairing.","The air pressed by turbine is located in aft right body fairing.","B",""],[737,"IDG包括一个恒速驱动装置和一个由滑油冷却的发电机。","The IDG drives a constant-speed unit and an oil cooled generator.","The IDG includes a variable-speed drive and an fuel cooled generator.","The IDG consists of a constant-speed drive and an oil cooled generator.","C",""],[738,"这种方法广泛应用于在图上绘出导航用的向量。","This method is used widely in plotting vectors for navigation problems on a chart.","Plotting factors for navigation problems on a chart is a widely used method.","Drawing factors for navigation problems on a chart is a widely used method.","A",""],[739,"副翼位于每侧机翼后缘外侧。","The ailerons are located to the outside rare edge of each wing.","The spoilers are located on the outside rare edge of each wing.","The ailerons are located on the outboard trailing edge of each wing.","C",""],[740,"索引编号系统在后面的段落中进行了描述。","The Index Numbering System is described in the following paragraph.","The Index Numbering System is introduced in the next paragraph.","The Index Numbering System is compared in the later paragraph.","A",""],[741,"制造商可能会省略不适用于其产品的系统。","Manufacturers may optimize products that do not conform to their systems.","Manufacturers may omit systems not applicable to their product.","Manufacturers may object to products that are suitable for their systems.","B",""],[742,"手机的前面板有一个触摸屏和一个返回键。","On the front of the phone, there's a screen, and you can touch the home button.","The screen of the phone is on the panel, and you can touch the home button.","The front panel of the phone has a touchscreen and a home button.","C",""],[743,"词典不包括技术动词，因为它们太多了。","The dictionary does not include verbs sorted by trades because there are too many.","The dictionary excludes majors because there are too many verbs.","The dictionary does not include technical verbs because there are too many.","C",""],[744,"如可能，使用一个经批准的简单动词表达。","Use a simple verb to express the approved possibility if permitted.","If possible, use an approved simple verb to express.","If allowed, use a simple verb for approving.","B",""],[745,"请不要用湿的手去触碰USB电源适配器。","Please do not make the USB power adapter wet with your hands.","When the USB power adapter is wet, please do not touch it.","If your hands are wet, do not touch the USB power adapter.","C",""],[746,"文件必须易于修改。","The file must be very easy to rewrite.","Every document must be simple to modify.","Document must be readily revisable.","C",""],[747,"确保你能同时听到600 赫兹的声音。","Make sure that you can hear the 600 Hz tone at the same time.","Ensure that you heard the sound of 600 Hertz.","Be sure that you can hear the voice of 600 Hertz.","A",""],[748,"因此，你必须写短句并使用简单句结构。","So, you'd have to note down short sentences in simple sentence structures.","Thus, you have to write shortly and use simple sentences.","Therefore, you must write short sentences and use simple sentence structure.","C",""],[749,"在所有起落架轮子周围放置轮挡。","Place chocks around all landing gear tires.","Set the wheel gears beneath all landing gear wheels.","Assemble blocks around all landing gears.","A",""],[750,"如果底漆层损伤，进行修理。","If the first coat is damaged, do a repair.","If the protective finish is damaged, do a repair.","If the primer layers are damaged, do a repair.","C",""],[751,"去除导线的绝缘层。","Peel the coating from the harness.","Strip the insulation from the wire.","Stripe the insulation from the harness.","B",""],[752,"这种化合物是有毒的。","This compound is poisonous.","This composite is toxic.","This agent is volatile","A",""],[753,"陀螺仪的突然操作会导致水平安定面发生不必要的移动。","Rapid operation of the accelerometer can cause unexpected movement of the vertical stabilizer.","Accidental movement of the compass can cause unwanted operation of the oriental stabilizer.","Sudden operation of the gyro can cause unwanted movement of the horizontal stabilizer.","C",""],[754,"拆除中间的双臂曲柄装置。","Remove the middle bellcrank unit.","Remove the moderate dualcrank unit.","Remove the middle doublecrank unit.","A",""],[755,"两个系统可以同时接通。","Two systems can be energized at a time.","Two systems can be engaged at the same time.","Two systems can be adopted separately.","B",""],[756,"某些飞机结构是复合材料。","Some aircraft parts are combined materials.","Some airplane structures are composite materials.","Some aircraft structures are compound materials.","B",""],[757,"收到，可以推出飞机。","Roger that, clear for dispatch.","Copy that, clear for pressing.","Roger, clear for pushback.","C",""],[758,"在两个副翼后部有调整片。","There are trim tabs at the rear of both ailerons.","There are trim tabs at the rear of both flaps.","There are trimmable stabilizers at the rear of both elevators.","A",""],[759,"方向舵是一个被固定在垂直安定面上的可移动的翼面，它用于偏航控制。","The rudder is a replaceable airfoil which is mounted to the vertical fin and is used for yaw control.","The rudder is a removable wing which is fixed to the vertical stabilizer and is used for pitch control.","The rudder is a removable airfoil which is attached to the vertical stabilizer and is used for yaw control.","C",""],[760,"地面控制描述了滑行和地面操作时的最小转弯半径。","Ground Control depicts minimum diameter of turning for taxiing and ground operation.","Ground Control describes minimum radius of turn for taxiing and ground handling.","The least radius of turn for taxiing and ground maneuver is described in Ground Control.","B",""],[761,"此程序解释如何识别迫在眉睫的问题以及如果发生故障该怎么处理。","This program describes how to identify an immediate failure and how to handle a malfunction occurred.","This procedure explains how to recognize impending problems and what to do if malfunctions occur.","How to confirm the current problems and what should you do when malfunctions occur are described in this procedure.","B",""],[762,"描述可能故障的排故信息和这些故障的补救措施应在此手册中提供。","Troubleshooting messages explaining possible failures and corrective measures must be covered in this handbook.","You may find the troubleshooting information about the malfunctions and the related measures for them in this manual.","Troubleshooting information describing probable malfunctions and the remedial actions of those malfunctions shall be provided in this manual.","C",""],[763,"FAA批准的适航限制应作为单独的文件来准备并纳入主维修手册。","A separate document should be prepared for FAA approved airworthiness limitations which are excluded in the primary maintenance manual.","FAA approved airworthiness limitations shall be prepared as a separate document for inclusion in the principal maintenance manual.","FAA approved airworthiness limitations must be contained as an integrated documentation for inclusion in the main maintenance manual.","B",""],[764,"如果使用折合页，当折叠时，页码必须是可见的。","If you use folding page, the page number must be invisible when","The page number must be viewing if you fold the page.","If folded pages are used, the page number must be visible when folded.","C",""],[765,"所有相关数据应按逻辑方式分组。","All the related data shall be grouped in a logical manner.","A logical method is required to group the unconcerned data together.","Divide all the involved data into groups logically.","A",""],[766,"在这两种情况中的任一情况下，都将包括一个图表来显示贯穿整个手册所使用的标准符号。","In either case, a chart will be included in showing standard symbols used throughout the manual.","In both cases, a figure will be contained to show the normal symptoms used in the whole manual.","Through the handbook, a form shall be used to show the normal signs in these two cases.","A",""],[767,"用清洗液对腐蚀进行清洁时，要避免损坏周围区域。","When cleaning corrosion with a cleaning fluid, avoid damaging adjacent areas.","Avoid damaging the area around when we clean the corrosion with cleaner.","Use solution to clean the corroded area and prevent to damage the surroundings.","A",""],[768,"关闭隔离活门。","Check the bypass valves.","Close the isolating valves.","Inspect the check valves.","B",""],[769,"将机轮挡好轮档。","Put the actuators against the tires.","Put the chocks against the wheels.","Put the chain against the brakes.","B",""],[770,"将探头移至下游，再次监测温度。","Move the sensor downstream and calculate the temperature again.","Move the probe downstream and monitor the temperature again.","Move the part downstream and measure the temperature again.","B",""],[771,"一个液压马达驱动这个泵。","A hydraulic pump operates the motor.","A fuel pump operates the motor.","A hydraulic motor operates the pump.","C",""],[772,"让油漆在环境温度下变干燥。","Let the plate dry at applicable temperature.","Let the plant dry at available temperature.","Let the paint dry at ambient temperature.","C",""],[773,"在烤箱里烘干油滤。","Dry the filter in an oven.","Dry the filter in the cover.","Dry the filter in the fire.","A",""],[774,"安装两个垫片，每个 3.5毫米厚。","Install two mats, each 3.5 mm thick.","Install two spacers, each 3.5 mm thick.","Install two rings, each 3.5 mm thick.","B",""],[775,"氧化很容易发生。","Oxidation occurs very easily.","Oxygen occurs very easily.","Nitrogen occurs very easily.","A",""],[776,"执行拧紧程序。","Do the tightening procedure.","Do the loosening procedure.","Do the strengthening procedure.","A",""],[777,"检查拆下的零件是否损坏","Examine and remove the parts that are","Examine the removed parts with damage.","Examine the removed parts for damage.","C",""],[778,"说明具体的风险或可能的结果。","Give an explanation to show the specified risk or possible result.","Give an explanation to show the special risk or possible result.","Give an explanation to show the specific risk or possible result.","C",""],[779,"确保传感器处无液压油渗漏。","Make sure there is no leakage of hydraulic fluid at the router.","Make sure there is no leakage of hydraulic fluid at the transducer.","Make sure there is no leakage of hydraulic fluid at the transponder.","B",""],[780,"警告、注意事项和提示可用于突出或强调重点。","Warnings, cautions and notes may be used to highlight or repeat important points.","Warnings, cautions and notes may be used to highlight or emphasis important points.","Warnings, cautions and notes may be used to highlight or emphasize important points.","C",""],[781,"禁止使用任何非受控的技术文件去做维修工作。","It is not permit to work with any uncontrolled technical document for maintenance work.","It is not permitted to work with any uncontrolled technical document for maintenance work.","It is not allowed to work with any unreliable technical document for maintenance work.","B",""],[782,"本规范第7版完全取代了以前的所有版本和修订版。","This Issue 7 of the specification fully takes place all issues and revisions before.","This Issue 7 of the specification fully covers all prior issues and revisions.","This Issue 7 of the specification fully replaces all previous issues and revisions.","C",""],[783,"当检查人员要求时，请出示你的执照和资格授权。","when the inspector asks, please show your license and obligations.","Please show your license and qualification authorization when asked by the inspector.","Please show your license and quality duties when asked by the inspector.","B",""],[784,"要了解更多信息，请参阅官方的参考书。","For more information, refer as official reference books.","For more information, refer to official reference books.","More information referred to official reference books.","B",""],[785,"轻微地移动它，使它能够对准小孔。","Move it lightly and make it through the hole","Move it slightly to make it aim at the hole","Move it gently to make it enter the hole","B",""],[786,"把修理板材准确地放在损坏区域。","Place the repaired board carefully in the damaged place.","Place the repair form directly above the damage.","Put the repair sheet accurately on the damaged area.","C",""],[787,"确保孔的直径小于规定的值。","Ensure that the porosity is less than the specified error.","Ensure that the depth of the hole conforms to the specified value.","Make sure that the diameter of the hole is less than the specified value.","C",""],[788,"操作标牌应列出清单或配图解说明。","Operational Tags need to be listed or made a legend.","Operating Placards shall be listed or illustrated.","Operation Instructions have to be listed or mapped out.","B",""],[789,"操作调光开关，确保光的强度发生变化。","Turn the dimming knob and find out the intensity of the light changes.","Press the light exchange switch to observe the change of light intensity.","Operate the dimmer switch and make sure that the intensity of the light changes.","C",""],[790,"计算机依据这些数值计算能源消耗。","The computer consumes the energy based on these values calculations.","The computer calculates the energy consumption from these values.","The computer counts these values based on the energy costs.","B",""],[791,"每一个维修项目都有程序可遵循。","Every maintenance item has to obey a procedure.","Follow the procedure to do the repair.","For every repair, there is a procedure for us to follow.","C",""],[792,"油滤组件污染表明泵有故障。","An inoperative pump will be identified by a decontaminated filter.","Contaminated filter elements indicate a defective pump.","If filter elements are clean, the filter elements are inoperative.","B",""],[793,"提高温度以减少固化时间。","The temperature can be increased by decreasing the cure time.","Decreasing the cure time that can increase the temperature.","Increase the temperature to decrease the cure time.","C",""],[794,"在地面减速时，所有扰流板都打开。","During ground speed braking, all the spoiler panels are activated.","During ground deceleration, all the spoiler panels are closed.","During ground speed stabilizes, most of the pedals are activated.","A",""],[795,"从软管上拆下盖子。","Remove the caps from the hoses.","Remove the caps from the tubes.","Remove the caps from the manifolds.","A",""],[796,"阀门故障的主要原因是液压油污染。","The primary cause of valve failure is contamination of the hydraulic fluid.","The primary cause of valve failure is poisonousness of the hydraulic fluid.","The primary element of valve failure is contamination of the hydraulic fluid.","A",""],[797,"检查密封有无缺陷。","Check the seal for detects.","Examine the seal for defects.","Examine the suffer for defects.","B",""],[798,"阻尼器可防止控制装置突然移动。","The damper prevents sudden movement of the control.","The damper prevents sudden movement in case of the control.","The damper prevents until the control moves suddenly.","A",""],[799,"如果没有任何支架损坏，请继续此步骤。","If none of the components are damaged, continue the procedure.","If none of the brackets are damaged, continue the procedure.","If none of the brackets are damaged, continue the task.","B",""],[800,"此步骤仅适用于包括极少量铆钉的修理。","This procedure is only for repairs that include a very small number of screws.","This procedure is only for repairs that include a very small number of nuts.","This procedure is only for repairs that include a very small number of rivets.","C",""],[1101,"Operation of the handle releases the gas, and the slide-raft inflates.","Through releasing the handle, the gas start to inflate the slide-raft.","Operation of the handle releases the gas which can inflate the slide-raft.","The gas handle operates to inflate the slide-raft.","B",""],[1102,"A small quantity of oil stays in the starter.","A small amount of oil remains in the starter.","Little oil is stored in the starter.","The starter consumes a few oil.","A",""],[1103,"These buses receive power directly from the battery.","These buses consume power directly from the battery.","These buses accept the direct current of battery.","The battery supplies power directly to these buses.","C",""],[1104,"Your check may not be accurate if you do not vent the IDG.","Without venting the IDG, the accuracy of your check will be affected.","Only if you reset the IDG, your check is effective.","The ventilation of the IDG accelerates your check.","A",""],[1105,"If the drain hole is clogged, clean it.","If the drain hole is blocked, clean it.","If the drain hole is leaked, clean it.","If the drain hole is locked, clean it.","A",""],[1106,"Personnel must obey this procedure.","Staff must violate this procedure.","All persons must follow this procedure.","Personnel must deviate from this procedure.","B",""],[1107,"Use a solution that contains no oil.","Utilize an oil-free solution.","Use a solution with oil.","The oil is not used that contains a solution.","A",""],[1108,"Refer to the table that follows for the applicable torque values.","The table is referred to follow the applicable torque values.","The applicable torque values are used to obey the table.","See the table below for the applicable torque values.","C",""],[1109,"If the two indications do not agree, do the test again.","If there is not a conflict between the two indicators, repeat the test.","If the two indications are different, do the test again.","Do the test again unless the two indications are different.","B",""],[1110,"This Specification was developed by the General Aviation Manufacturers Association.","This Specification was issued by the General Aviation Manufacturers Association.","This Specification was revised by the General Aviation Manufacturers Association.","This Specification was compiled by the General Aviation Manufacturers Association.","C",""],[1111,"The vent scoop and pressure relief valve are on an access door in each surge tank.","Each surge tank has a vent scoop and pressure relief valve on its access door.","The vent scoop and pressure relief valve each has an access door in the surge tank.","The surge tank has a vent scoop and pressure relief valve on each access door.","A",""],[1112,"Print all pages except wiring diagrams and foldouts on both sides.","Print all pages besides wiring diagrams and foldouts on both sides.","Print all pages other than wiring diagrams and foldouts on both sides.","Print all pages no more than wiring diagrams and foldouts on both sides.","B",""],[1113,"Each manufacturer is expected to reasonably adhere to the Specification content and arrangement.","Each manufacturer is expected to reasonably abide by the Specification content and arrangement.","Each manufacturer is expected to reasonably agree with the Specification content and arrangement.","Each manufacturer is expected to reasonably substitute the Specification content and arrangement.","A",""],[1114,"Pilots Operating Handbooks are prepared in accordance with \"GAMA Specification No.1\".","According to the \"GAMA Specification No.1\", compile the Pilots Operating Handbooks.","Prepare Pilots Operating Handbooks through \"GAMA Specification No.1\".","Edit \"GAMA Specification No.1\", in accordance with Pilots Operating Handbooks.","A",""],[1115,"No legal significance or implications should be attached to the rules and terms in this document.","Legal meaning whatsoever and implications couldn't be enclosed to the rules and terms in this document.","No legal significance or meanings should be fixed to the regulations and terms in this document.","The rules and terms in this document have no legal meaning or imply something.","C",""],[1116,"Engine-driven pumps are primary pumps which run continuously when they are turned on.","The engine-driven pump is the major pump that works endless when it is switched on.","The engine-driven pumps are the main pumps that runs continuously during operation.","The engine-driven pumps are the secondary pumps that operates infinitely after running.","B",""],[1117,"A word in UPPERCASE letters is approved in STE.","Words with lowercase letters are allowed in STE.","STE dictionary is permitted to use the UPPERCASE letter word.","In STE, a word in capital letters means that it is approved.","C",""],[1118,"Get the correct tools to open the containers for these materials.","To open the containers for these materials, suitable tools must be used.","The appropriate tools should be selected to open the materials, the containers is inside the materials.","The inappropriate tools should be selected to open the containers, the containers is made in the materials.","A",""],[1119,"The injury to your skin and lungs can occur.","Your skin and lungs can be protected.","Your skin and lungs can be harmed.","Your skin and lungs can be harmed suddenly.","B",""],[1120,"The manufacturer supplies the safety procedures.","The safety procedures are provided by the operators.","The safety procedures are provided to the manufacturers.","The safety procedures are provided by the manufacturers.","C",""],[1121,"The side stay holds the main gear leg.","The main gear leg could be held by the side stay.","The main gear leg could be hampered by the side stay.","The main gear leg could be contained by the side stay.","A",""],[1122,"You can write descriptive text in the active voice.","The description could be pronounced in the active voice.","Descriptive content can be written in active voice.","You should read it in voice as you write the descriptive text.","B",""],[1123,"Dents are not permitted if they prevent correct operation of the parts.","Correct operation of the parts does not allow dents to occur.","Dents that have an influence on the correct operation of the parts are not allowed.","Dents can prevent correct operation of the parts, so they are not permitted.","B",""],[1124,"Use an equivalent material if the specified one is not available.","Use the specified one if the equivalent material is not available.","Use the available equivalent one if no material is specified.","If you can not get the specified material, use an equivalent.","C",""],[1125,"Identify the bellcrank and shaft with marks to prevent incorrect installation.","Use the marks on the bellcrank and shaft to identify them and prevent incorrect installation.","Mark the bellcrank and shaft so that they'll be identified and incorrect installation will not occur.","Put marks on the bellcrank and shaft or incorrect installation will occur.","A",""],[1126,"Make sure that the parts are loosely assembled.","The parts must be assembled tightly.","Make sure that the parts are attached securely.","The parts must be assembled loosely.","C",""],[1127,"The bottom mark on the board is red.","The color of the bottom mark on the plate is amber.","You can see the red bottom mark on the board.","There is no color of the bottom mark on the board.","B",""],[1128,"Do not refuel the aircraft during maintenance.","Do not perform any work to the aircraft during maintenance.","It is forbidden to refuel the aircraft during maintenance.","You can add fuel to the aircraft at any time.","B",""],[1129,"Do these checks randomly.","Perform these checks without any schedule.","Perform these checks immediately.","Do these checks regularly.","A",""],[1130,"Hydraulic fluid causes fast deterioration of painted surfaces.","Hydraulic fluid has no effect on painted surfaces.","Hydraulic fluid has positive influence on painted surfaces.","Hydraulic fluid has passive influence on painted surfaces.","C",""],[1131,"Identify the bell crank and shaft with marks to prevent incorrect installation.","Put the bell crank and shaft with identification to prevent improper installation.","Identify the bell crank and shaft with marks to prevent wrong installation.","Put the bell crank and shaft with identification to prevent wrong installation.","B",""],[1132,"Light L4 comes on in 5 seconds or less.","Light L4 illuminates within 5 seconds.","Light L4 comes on after 5 seconds.","Light L4 comes on 5 seconds before.","A",""],[1133,"When the indicator comes into view, stop the pump.","When the indicator is visible, stop the pump.","When the indicator comes on, stop the pump.","Stop the pump unless the indicator comes into view.","A",""],[1134,"The units used are those which will be of most value to pilots.","The units used by pilots are the most valuable.","The units used are those which are the most expensive for pilots.","The units are the most useful for the pilots.","C",""],[1135,"Equivalent substitutes can be used.","Substitutes with different quality can be used.","You can not use substitutes with same quantity.","Equivalent substitutes are permitted to use.","C",""],[1136,"This document provides supplemental to the applicable airplane maintenance manual(s).","This document and the applicable airplane maintenance manual(s) complement each other.","This document may supplement the aircraft maintenance manual(s) as appropriate.","This document is explanation to the airplane maintenance manual(s).","B",""],[1137,"Note is an operating procedure, inspection, repair or maintenance condition, etc., which is deemed essential to highlight.","Notes emphasize conditions such as operating procedures, inspection, repair or maintenance, etc., which may be met as appropriate.","Notes emphasize the conditions of operation procedure, inspection, repair or maintenance, etc., must be followed.","Conditions for operating procedures, inspection, repair or maintenance, etc. must be emphasized in the notes.","C",""],[1138,"Advisory circular is information provided by FAA that is not mandatory.","Advisory circular must always be carried out on aircraft.","Advisory circular is the procedure that must be used when performing maintenance on an aircraft.","FAA provides advisory circular which is not always carried out on aircraft.","C",""],[1139,"Remove the caps from the hoses.","Keep the caps off the hoses.","Make sure the caps are off from the hoses.","Take the caps off the flexible pipe.","C",""],[1140,"Be careful when you touch printed circuit boards.","Be careful when you put your hand onto printed circuit boards.","Be careful when you get close to printed circuit boards.","Be careful when you remove printed circuit boards.","A",""],[1141,"Make sure that the hydraulic fluid is clean.","Make sure that the hydraulic oil can be cleaned.","Make sure that there is no dust in the hydraulic fluid.","Make sure that the hydraulic fluid is uncontaminated.","C",""],[1142,"Some models have this function, but some do not.","Every model has this function.","This function is applicable to all models.","Not all models have this function.","C",""],[1143,"Make sure that there is an equal distance between the holes.","Make sure that there is a different distance between the holes.","Make sure that you space the holes equally.","The holes should have long distances.","B",""],[1144,"Inflate the tire with nitrogen to the specified pressure.","Deflate the pressure of tire to the certain value.","Provide pressure with nitrogen to the required value for the tire.","Depressurize the tire to the demanded value.","B",""],[1145,"A red mark on the pin identifies the lubrication point.","The location where a red mark is on the pin needs to be lubricated.","You should identify the red mark on the lubricant point.","The lubrication point shows that you can find marks on the pin.","A",""],[1146,"Stay away from surfaces that move.","Please stand near the moving surfaces.","Never stay near the removed surfaces.","Do not stay near the moving surfaces.","C",""],[1147,"Clean the opaque plastic surfaces.","Clean the elastic surfaces that are transparent.","Clean the plastic surfaces that are not transparent.","Clean the plastic surfaces that are not vague.","B",""],[1148,"If the fuel leak originates at the valve, replace the valve seals.","If the valve is the source of the fuel leak, discard the valve seals and install new ones.","If the fuel leaks out of the valve, reinstall the valve seals.","If the fuel leak flows towards the valve, discard the valve seals and install new ones.","A",""],[1149,"Display a warning notice on the panel prohibiting the operation of the controls.","Make the panel display a warning notice in order to reveal the operation of the controls.","Tag a warning notice on the panel to remind the operation of the controls.","Put a warning notice on the panel to prevent operation of the control.","C",""],[1150,"Prompt extinguishment is required if fuel leaks.","When fuel comes out, you should perpare for fire eliminating.","It is necessary to exterminate fire properly when fuel starts to leak.","Use a fire extinguisher immediately if there is fuel leakage.","C",""],[1151,"Movement of the center of gravity is proportional to the loads on the wings.","The center of gravity moves along with the weight of the wings.","The center of gravity moves in relation to forces applied on the wings.","The center of gravity moves evenly to the loads of the wings.","B",""],[1152,"A high standard of professionalism is necessary to use the STE specification correctly.","If you want to use the STE specification properly, a high professional standard is required.","A high level of professionalism requires the correct use of STE specifications.","In order to use the STE specifications appropriately, high professionalism is needed.","A",""],[1153,"Individual wire identification codes are established to assist in tracing circuitry.","To help the tracing circuit, we need to build trunk wire recognition code.","Separate wire identification codes are built to assist in tracing circuits.","Unitive wire identification codes provide assistant in tracing circuitry.","B",""],[1154,"According to the specification, handbooks shall be readily revisable.","Handbooks shall be ready to revise in accordance with the specification.","In accordance with the specification, manuals should be easy to revise.","Handbooks have been already revised, according to the specification.","B",""],[1155,"Repeat application of clean solvent as necessary to remove oils.","Use the clean solvent again to leave the oils on the surface.","If necessary, clean the oils by applying clean solution.","Remove the oils, if necessary, by applying clean solvent again.","C",""],[1156,"Determine which door has failed to close.","Find out which door has a fault and is closed.","Make sure that which door has a failure.","Find out which door has not closed.","C",""],[1157,"Lock the pulley with the rigging pin.","Use the rigging pin to lock the pulley.","Use the pulley to lock the rigging pin.","The rigging pin should be locked by the pulley.","A",""],[1158,"The disassembly fixture lets you disassemble the module.","You can use the module to disassemble the disassembly fixture.","The module that you can use to disassemble is the disassembly fixture.","You can use the disassembly fixture to disassemble the module.","C",""],[1159,"Clean the surface with a soap-and-water solution.","Clean the surface with a soap and clean a water solution.","Use a soap-and-water solution to clean the surface.","Use a soap to clean the surface and a water solution.","B",""],[1160,"Examine the drain holes for blockage.","Inspect the drain holes for obstruction.","Check for the drain holes for abrasion.","Check the drain holes for leakage.","A",""],[1161,"Flush the filter with hot water.","Flash the screen with hot water.","Fresh the filter with hot water.","Rinse filter in hot running water.","C",""],[1162,"This commonality permits greater ease of learning and understanding for pilots, aircraft maintenance technicians and engineers alike.","This commonality requires greater learning and understanding for pilots, aircraft maintenance technicians and engineers alike.","This commonality makes it easier for pilots, aircraft maintenance technicians and engineers alike to learn and understand.","This commonality brings about better learning and understanding of the pilots, aircraft maintenance technicians and engineers alike.","B",""],[1163,"\"EMERGENCY EXIT\" placard at exit hatch over Left wing is illegible.","\"EMERGENCY EXIT\" placard at exit hatch over Left wing is illegal.","\"EMERGENCY EXIT\" placard at exit hatch over Left wing is not legible.","\"EMERGENCY EXIT\" placard at exit hatch over Left wing is missing.","B",""],[1164,"Each of the two life vests located at L2 entry door flight crew station expired.","Each of the two life vests located at L2 entry door flight crew station is damaged.","Each of the two life vests located at L2 entry door flight crew station is out of time limit.","Each of the two life vests located at L2 entry door flight crew station is out of service.","B",""],[1165,"There is no indication of single loop operation in the flight compartment until you do the OVHT/FIRE test.","If you don't do the OVHT/FIRE test, there is no indication of single loop operation in the flight compartment.","If you don't do the OVHT/FIRE test, the flight compartment has no single loop operation.","No indication of single loop operation in the flight compartment as you do the OVHT/FIRE test.","A",""],[1166,"Those units and components are used for recording data not related to specific systems.","Those units and components are used to keep account of data that is unrelated to a particular system.","The purpose of those units and components is to obtain values that are independent of a particular system.","The function of these units and components is to save the files that have nothing to do with a peculiar system.","A",""],[1167,"Use a drill bit that is maximum 45 mm long.","Use a drill bit not less than 45 mm long.","Use a drill bit that has a maximum length of 45 mm.","The drill bit used is more than 45 mm.","B",""],[1168,"Erase the flight data from the tape.","Acquire the flight data from the recorder.","Eliminate the tape about the information after flight.","Remove a recording of flight data from the tape.","C",""],[1169,"If the light is too dim, replace the battery.","If the lamp is too weak, charge the battery.","If the light is too strong, do a replacement of the battery.","If the light is not bright, the battery should be replaced.","C",""],[1170,"This requires a breakdown of the job into logical steps or operations.","The job is required to be divided into logical steps or operations.","This needs to break the work and distribute the logical steps or operations.","This requires to destroy the job logically into steps or operations.","A",""],[1171,"If the brackets are not damaged, continue the procedure.","In the case of damage to the brackets, continue the procedure.","In the absence of damage to the brackets, continue the procedure.","In the condition of damage to the brackets, continue the procedure.","B",""],[1172,"The precision of the adjustment can change.","The accuracy of the adjustment can vary.","The accuracy of the adjustment can be fixed.","The precision of the adjustment can be prevented.","A",""],[1173,"The values must not be more than the approved differences.","The values must be less than the approved differences.","The values must not exceed the allowable differences.","The values must be less than the allowable differences.","B",""],[1174,"The installation changed the routing of the cable loom.","The routing of the cable loom may have been altered by the installation.","The routing of the cable loom may have been held by the installation.","The routing of the cable loom may have been defended by the installation.","A",""],[1175,"Do a full inspection of the fairing.","Inspect the fairing completely.","Do a detailed visual inspection of the fairing.","Inspect the whole fairing.","A",""],[1176,"No abbreviations may be used unless they are universally meaningful.","If abbreviations have special meanings, they may be used.","Abbreviations should not be used if they are universally meaningful.","Only use abbreviations whose meanings are generally recognized.","C",""],[1177,"The engine and all auxiliary equipment use the same lubricant.","Use the same hydraulic fluid to lubricate the engine and all auxiliary equipment.","The lubricant used on engine and all auxiliary equipment are identical.","The identical grease is used to lubricate the engine and all auxiliary equipment.","B",""],[1178,"You can also do this test with a locally made tool.","Using a locally made tool to do the test is also accepted.","You can also make a local tool to do this test.","You can also make a tool to do this test locally.","A",""],[1179,"Use a tube which is 3.3 feet long.","Use the tube if it's worked into 3.3 feet long.","Use a tube whose length is 3.3 feet.","The tube which is used is 3.3 feet length.","B",""],[1180,"No other format is permissible.","Other format is not permitted.","It's not permissible to use this form.","Either format is allowed.","A",""],[1181,"All other maintenance required on airplane is to be accomplished by appropriately licensed personnel.","Licensed personnel appropriately finish the requirements of all other maintenance on airplane.","All other maintenance required on airplane should be done by the personnel who have the corresponding license.","All other maintenance requires that the properly licensed personnel should be on airplane.","B",""],[1182,"It is the operator's responsibility to maintain the handbook in a current status.","Operator is in charge of the maintenance of the handbook.","The handbook should be kept current by the operator.","The operator should store the handbook in a proper status.","B",""],[1183,"Under either method, the item to be checked is listed with the desired condition stated.","Using either method, the item to be checked is in the list of the desired condition.","Either way, check the listed item whose desired condition is stated.","No matter which method is used, the item to be checked is listed and its desired condition is presented.","C",""],[1184,"Overhaul of any or all components in this chapter must be accomplished with data supplied by the component manufacturer.","Overhaul of any components covered in this chapter shall be completed in accordance with data other than those provided by the manufacturer.","None of the components covered by this chapter shall be overhauled except in accordance with the manufacturer's data.","All components covered in this chapter must be overhauled according to the technical data provided by the manufacturer.","C",""],[1185,"The troubleshooting section should follow the material on Description and Operation.","The troubleshooting section includes Description and Operations.","Contents of Troubleshooting section should be prepared under \"Description\" and \"Operations\".","Material of Description and Operation is the critical contents to troubleshooting section.","B",""],[1186,"In addition to the normal maintenance items, Maintenance information shall include Structural fasteners.","Structural fasteners are not included in the normal maintenance items, they are provided separately in the maintenance information.","Structural fasteners do not belong to normal maintenance items, so the maintenance information does not include this part of the content.","Some structural fasteners can be repaired during normal maintenance, so the maintenance information includes the corresponding content.","A",""],[1187,"Procedure requires a breakdown of the job into logical steps or operations.","The operation procedure requires that the maintenance behavior be logically executable.","The logical maintenance steps or operating procedures constitute the maintenance procedures.","Break down maintenance activities into logical steps or operations as required by procedures.","C",""],[1188,"Range values shall not include parameters or variables that have not been presented in the Handbook.","Values in the limited range should not include parameters or variables not mentioned in the manual.","The specification of a given range of values in the manual excludes parameters and variables.","The range of values should not exceed the parameters or variables given in the manual.","A",""],[1189,"Individual, selfcontained, gas reservoir assembly supplies the operating pressure within 7-9 seconds after actuation.","Independent, selfcontained, gas reservoir assembly offers 7-9 seconds of pressure for operating after actuation.","Divided, self-contained, gas reservoir assembly stores the operating energy within 7-9 seconds prior actuation.","Single, self-contained, gas reservoir assembly provides the operating pressure within 7-9 seconds after actuation.","C",""],[1190,"Put the antenna in the correct position on the airplane surface.","The antenna should be put in the right position on the airplane surface.","There is an antenna positioning in the suitable place on the airplane skin.","Correct the antenna position on the airplane surface.","A",""],[1191,"Measure the resistance between the antenna baseplate and the airplane skin.","Evaluate the impedance between the antenna baseplate and the airplane skin.","Record the measured resistance between the antenna baseplate and the airplane skin.","Perform the measurement of the resistance between the antenna baseplate and the airplane skin.","C",""],[1192,"The elapsed time resets to 0 when the button is held down for two seconds.","The counted time resets to 0 when the button is kept down for two seconds.","The total time resets to 0 when the button is held on for two seconds.","The remained time resets to 0 when the button is seen down for two seconds.","A",""],[1193,"When you return the airplane to its usual condition, be sure to remove the pin from the release mechanism.","When you restore the airplane to its normal condition, make sure the pin is released from the release mechanism.","Ensure to remove the pin from the let-go mechanism after you return from the airplane to its common position.","When the airplane is in good condition, you must uninstall the pin of the release mechanism.","A",""],[1194,"Install the forward cargo compartment aft bulkhead center panel.","Attach the aft cargo compartment forward bulkhead central panel.","Mount the front cargo compartment backward bulkhead center panel.","Fix the aft bulkhead forward panel to the forward cargo component.","B",""],[1195,"If you drink water with bacteria in it, illness can occur.","If you drink contaminated water, illness must happen.","You may be in trouble, if you drink bacteria free water.","If you drink water that contains bacteria, you will get sick.","C",""],[1196,"Do the backup of the computer at regular intervals.","The computer needs to be backup at each interval.","The backup of the computer is necessary.","Back up your computer regularly.","C",""],[1197,"The group consists mostly of representatives from ASD but there are also representatives from countries that are not members of ASD.","Only representatives from ASD can join the group.","Representatives from countries that are not members of ASD are hardly to take part in the group.","Both representatives from ASD and from countries that are not members of ASD can join the group.","C",""],[1198,"Replace the unit at the next check.","Scrap the unit at the next check.","Repeat the unit at the next check.","Change the unit when performing next check.","C",""],[1199,"Calculate the quantity of fuel necessary for the flight.","Estimate the quality of fuel used for the flight.","Compute the quantity of fuel required for the flight.","Evaluate the quantity of fuel in the flight.","B",""],[1200,"The flap angles are specified in Table 1.","The flap angles can not be found in Table 1.","The flap angles are stated in Table 1.","In Table 1, there are no flap angles.","B",""]]</script>
+<script>
+(function () {
+  'use strict';
+
+  /* ================= data ================= */
+  var RAW = JSON.parse(document.getElementById('qdata').textContent);
+  var CJK = /[\u3400-\u9fff\uf900-\ufaff]/;
+  var QS = RAW.map(function (a) {
+    return { n: a[0], stem: a[1], opts: [a[2], a[3], a[4]], ans: 'ABC'.indexOf(a[5]), note: a[6] || '' };
+  });
+  var BYNUM = {};
+  for (var i = 0; i < QS.length; i++) BYNUM[QS[i].n] = QS[i];
+  var TOTAL = QS.length;
+
+  /* ================= storage ================= */
+  var KEY = 'mvq.v1';
+  var mem = {};
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] == null ? null : mem[k]; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } }
+
+  var S = {
+    rec: {},          // n -> [attempts, correct, last(1/0)]
+    fav: {},          // n -> 1
+    set: { fs: 17, dark: 'auto', shuffle: false, autoNext: false, vib: true, swipe: true },
+    mode: 'seq',
+    pos: { seq: 0, rand: 0, wrong: 0, fav: 0, unseen: 0 },
+    order: {}         // mode -> array of numbers
+  };
+  function load() {
+    try {
+      var raw = lsGet(KEY);
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      if (o && o.rec) S.rec = o.rec;
+      if (o && o.fav) S.fav = o.fav;
+      if (o && o.set) for (var k in o.set) S.set[k] = o.set[k];
+      if (o && o.pos) for (var p in o.pos) S.pos[p] = o.pos[p] || 0;
+      if (o && o.mode) S.mode = o.mode;
+    } catch (e) {}
+  }
+  var saveT = 0;
+  function save(now) {
+    if (now) { flush(); return; }
+    if (saveT) return;
+    saveT = setTimeout(function () { saveT = 0; flush(); }, 300);
+  }
+  function flush() {
+    lsSet(KEY, JSON.stringify({ rec: S.rec, fav: S.fav, set: S.set, pos: S.pos, mode: S.mode }));
+  }
+
+  /* ================= helpers ================= */
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function recOf(n) { return S.rec[n]; }
+  function attempts() { var t = 0, c = 0; for (var k in S.rec) { t += S.rec[k][0]; c += S.rec[k][1]; } return { t: t, c: c }; }
+  function answeredCount() { return Object.keys(S.rec).length; }
+  function wrongNums() { var out = []; for (var k in S.rec) if (S.rec[k][2] === 0) out.push(+k); return out.sort(function (a, b) { return a - b; }); }
+  function favNums() { var out = []; for (var k in S.fav) if (S.fav[k]) out.push(+k); return out.sort(function (a, b) { return a - b; }); }
+  function toast(msg, ms) {
+    var t = $('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove('show'); }, ms || 1500);
+  }
+  function vibrate(p) { if (S.set.vib && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
+
+  /* ================= pronunciation (system TTS + online fallback) ================= */
+  var TTS = (function () {
+    var synth = window.speechSynthesis;
+    var supported = !!(synth && window.SpeechSynthesisUtterance);
+    var voice = null, current = null, seq = 0, timer = 0, audio = null;
+
+    function pickVoice() {
+      if (!supported) return;
+      var vs = [];
+      try { vs = synth.getVoices() || []; } catch (e) {}
+      if (!vs.length) return;
+      var fallback = null;
+      for (var i = 0; i < vs.length; i++) {
+        var lang = String(vs[i].lang || '').toLowerCase().replace('_', '-');
+        if (lang.indexOf('en-us') === 0) { voice = vs[i]; return; }
+        if (!fallback && lang.indexOf('en') === 0) fallback = vs[i];
+      }
+      if (fallback) voice = fallback;
+    }
+    if (supported) {
+      pickVoice();
+      if (synth.addEventListener) synth.addEventListener('voiceschanged', pickVoice);
+      else synth.onvoiceschanged = pickVoice;
+    }
+    function mark(btn, on) { if (btn && btn.classList) btn.classList.toggle('speaking', !!on); }
+    function clearTimer() { if (timer) { clearTimeout(timer); timer = 0; } }
+    function stopAudio() { if (audio) { try { audio.pause(); } catch (e) {} audio = null; } }
+    function finish(btn, my) {
+      if (my !== seq) return;
+      clearTimer();
+      mark(btn, false);
+      if (current === btn) current = null;
+    }
+    function stop() {
+      seq++;
+      clearTimer();
+      stopAudio();
+      if (supported) { try { synth.cancel(); } catch (e) {} }
+      mark(current, false);
+      current = null;
+    }
+    // fallback: online audio when the device has no usable English voice
+    function online(text, btn, my) {
+      if (my !== seq) return;
+      if (supported) { try { synth.cancel(); } catch (e) {} }
+      stopAudio();
+      try {
+        audio = new Audio('https://fanyi.baidu.com/gettts?lan=en&spd=3&source=web&text=' + encodeURIComponent(text));
+        audio.preload = 'auto';
+        audio.onended = function () { finish(btn, my); };
+        audio.onerror = function () {
+          if (my !== seq) return;
+          finish(btn, my);
+          toast('发音加载失败，请检查网络，或安装系统英文语音', 2600);
+        };
+        var p = audio.play();
+        if (p && p.catch) p.catch(function () {
+          if (my !== seq) return;
+          finish(btn, my);
+          toast('浏览器拦截了发音，请再点一次', 2200);
+        });
+      } catch (e) {
+        finish(btn, my);
+        toast('这个浏览器无法发音，请换 Chrome 打开', 2600);
+      }
+    }
+    function speak(text, btn) {
+      text = String(text || '').trim();
+      if (!text) return;
+      stop();
+      var my = seq;
+      current = btn || null;
+      mark(btn, true);
+      if (!supported) { online(text, btn, my); return; }
+      if (!voice) pickVoice();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = 0.95;
+      u.pitch = 1;
+      if (voice) u.voice = voice;
+      u.onstart = function () { if (my === seq) clearTimer(); };
+      u.onend = function () { finish(btn, my); };
+      u.onerror = function () { if (my === seq) online(text, btn, my); };
+      try {
+        synth.speak(u);
+        // some WebViews expose the API but never speak; fall back if it does not start
+        timer = setTimeout(function () { if (my === seq) online(text, btn, my); }, 1200);
+      } catch (e) { online(text, btn, my); }
+    }
+    return { speak: speak, stop: stop, supported: supported };
+  })();
+
+
+  // deterministic shuffle per question so revisits keep the same layout
+  function seededOrder(n) {
+    var x = (n * 2654435761) % 4294967296;
+    var arr = [0, 1, 2];
+    for (var i = 2; i > 0; i--) {
+      x = (x * 1103515245 + 12345) % 2147483648;
+      var j = x % (i + 1);
+      var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr; // arr[pos] = original index shown at that position
+  }
+
+  /* ================= list per mode ================= */
+  var MODES = [
+    { id: 'seq', name: '顺序练习', desc: '按题号 1 → 3520 依次刷' },
+    { id: 'rand', name: '随机练习', desc: '打乱顺序，模拟考' },
+    { id: 'wrong', name: '错题重练', desc: '最近一次做错的题目' },
+    { id: 'fav', name: '我的收藏', desc: '手动收藏的重点题' },
+    { id: 'unseen', name: '未做题目', desc: '还没做过的题' }
+  ];
+  function modeName(id) {
+    for (var i = 0; i < MODES.length; i++) if (MODES[i].id === id) return MODES[i].name;
+    return '顺序练习';
+  }
+  function shuffleNums() {
+    var l = QS.map(function (q) { return q.n; });
+    for (var k = l.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)); var t = l[k]; l[k] = l[j]; l[j] = t; }
+    return l;
+  }
+  function buildList(mode, keepOrder) {
+    var list;
+    if (mode === 'wrong') list = wrongNums();
+    else if (mode === 'fav') list = favNums();
+    else if (mode === 'unseen') { list = []; for (var i = 0; i < QS.length; i++) if (!S.rec[QS[i].n]) list.push(QS[i].n); }
+    else if (mode === 'rand') {
+      if (keepOrder && S.order.rand && S.order.rand.length === TOTAL) list = S.order.rand;
+      else list = shuffleNums();
+    } else list = QS.map(function (q) { return q.n; });
+    if (mode === 'rand') S.order.rand = list;
+    return list;
+  }
+  var LIST = [], IDX = 0, CUR = null, SHOWN = [0, 1, 2], ANSWERED = false;
+
+  function syncList(keepPos) {
+    LIST = buildList(S.mode, true);
+    if (!keepPos) IDX = 0;
+    if (S.mode !== 'rand') IDX = clamp(S.pos[S.mode] || 0, 0, Math.max(0, LIST.length - 1));
+    else IDX = clamp(S.pos.rand || 0, 0, Math.max(0, LIST.length - 1));
+  }
+  function persistPos() { S.pos[S.mode] = IDX; save(); }
+
+  /* ================= render ================= */
+  function render() {
+    var card = $('qcard');
+    TTS.stop();
+    $('hPos').textContent = (LIST.length ? (IDX + 1) + '/' + LIST.length : '0/0');
+    var ac = answeredCount(), at = attempts();
+    $('hBar').style.width = (ac / TOTAL * 100).toFixed(1) + '%';
+    $('hAcc').textContent = at.t ? '正确率 ' + Math.round(at.c / at.t * 100) + '%' : '已答 ' + ac;
+
+    if (!LIST.length) {
+      $('qBody').hidden = true;
+      var e = $('qEmpty');
+      e.hidden = false;
+      e.innerHTML = '<span class="big">🗂</span>' + (S.mode === 'wrong'
+        ? '错题本还是空的<br>做错的题会自动收进来'
+        : S.mode === 'fav'
+          ? '还没有收藏的题目<br>点底部 ☆ 收藏重点题'
+          : '没有符合条件的题目<br>换个模式试试');
+      $('btnFav').classList.remove('on');
+      markFav(null);
+      return;
+    }
+    $('qBody').hidden = false;
+    $('qEmpty').hidden = true;
+    var q = BYNUM[LIST[IDX]];
+    CUR = q;
+    var r = recOf(q.n);
+    ANSWERED = !!(r && r[3]);
+
+    $('qNum').textContent = '第 ' + q.n + ' 题';
+    var isZh = CJK.test(q.stem);
+    var typeChip = $('qType');
+    typeChip.textContent = isZh ? '中 → 英' : '英 → 中';
+    var st = $('qState');
+    if (r) { st.hidden = false; st.className = 'chip ' + (r[2] === 1 ? 'ok' : 'bad'); st.textContent = r[2] === 1 ? '上次答对' : '上次答错'; }
+    else st.hidden = true;
+
+    var stemEl = $('qStem');
+    stemEl.textContent = q.stem;
+    stemEl.className = 'stem' + (isZh ? '' : ' en');
+
+    var spkBtn = $('qSpk');
+    if (isZh) {
+      spkBtn.hidden = true;
+    } else {
+      spkBtn.hidden = false;
+      spkBtn.onclick = function () { TTS.speak(q.stem, spkBtn); };
+    }
+
+    var noteEl = $('qNote');
+    if (q.note) { noteEl.hidden = false; noteEl.textContent = '备注：' + q.note; } else noteEl.hidden = true;
+
+    SHOWN = S.set.shuffle ? seededOrder(q.n) : [0, 1, 2];
+    var wrap = $('qOpts');
+    wrap.innerHTML = '';
+    for (var i = 0; i < 3; i++) {
+      var real = SHOWN[i];
+      var b = el('button', 'opt' + (isZh ? ' en' : ''));
+      b.type = 'button';
+      b.dataset.i = String(i);
+      b.appendChild(el('span', 'key', 'ABC'[i]));
+      b.appendChild(el('span', 'txt', q.opts[real]));
+      if (isZh) {
+        (function (text) {
+          var sp = el('span', 'spk', '🔊');
+          sp.setAttribute('role', 'button');
+          sp.setAttribute('aria-label', '朗读这个选项');
+          sp.addEventListener('click', function (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            TTS.speak(text, sp);
+          });
+          b.appendChild(sp);
+        })(q.opts[real]);
+      }
+      b.addEventListener('click', onPick);
+      wrap.appendChild(b);
+    }
+
+    var fb = $('qFb');
+    fb.className = 'fb'; fb.innerHTML = '';
+    if (ANSWERED) paint(r[2] === 1, r[3]);
+    markFav();
+  }
+  function markFav(force) {
+    var on = CUR ? !!S.fav[CUR.n] : false;
+    if (force === null) on = null;
+    var b = $('btnFav');
+    b.classList.toggle('on', !!on);
+    b.innerHTML = '<span class="g">' + (on ? '★' : '☆') + '</span>' + (on ? '已收藏' : '收藏');
+  }
+  function paint(isRight, chosenReal) {
+    var btns = $('qOpts').children;
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i], real = SHOWN[i];
+      b.setAttribute('aria-disabled', 'true');
+      b.classList.remove('chosen');
+      if (real === CUR.ans) b.classList.add('right');
+      else if (real === chosenReal) b.classList.add('wrong');
+      else b.classList.add('dim');
+    }
+    var fb = $('qFb');
+    fb.className = 'fb show ' + (isRight ? 'good' : 'bad');
+    var shownKey = 'ABC'[SHOWN.indexOf(CUR.ans)];
+    fb.innerHTML = (isRight ? '✔ 回答正确' : '✘ 回答错误') +
+      '<span class="ans">正确答案：' + shownKey + '　' + esc(CUR.opts[CUR.ans]) + '</span>';
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+
+  /* ================= answering ================= */
+  var autoTimer = 0;
+  function onPick(ev) {
+    if (ANSWERED || !CUR) return;
+    var b = ev.currentTarget;
+    var pos = +b.dataset.i;
+    var real = SHOWN[pos];
+    var right = real === CUR.ans;
+    var rec = S.rec[CUR.n] || [0, 0, 0, 0];
+    rec = [rec[0] + 1, rec[1] + (right ? 1 : 0), right ? 1 : 0, real];
+    S.rec[CUR.n] = rec;
+    ANSWERED = true;
+    paint(right, real);
+    save(true);
+    $('hAcc').textContent = (function () { var at = attempts(); return at.t ? '正确率 ' + Math.round(at.c / at.t * 100) + '%' : ''; })();
+    $('hBar').style.width = (answeredCount() / TOTAL * 100).toFixed(1) + '%';
+    if (!right) { vibrate([28, 55, 28]); }
+    else if (S.set.autoNext) {
+      clearTimeout(autoTimer);
+      autoTimer = setTimeout(function () { go(1); }, 900);
+    }
+  }
+  function go(d) {
+    if (!LIST.length) return;
+    clearTimeout(autoTimer);
+    var ni = IDX + d;
+    if (ni < 0) { toast('已经是第一题了'); return; }
+    if (ni >= LIST.length) {
+      if (S.mode === 'wrong' || S.mode === 'fav' || S.mode === 'unseen') { toast('本组题目已练完 🎉', 1800); return; }
+      toast('已经是最后一题了'); return;
+    }
+    IDX = ni;
+    persistPos();
+    render();
+    $('qcard').scrollIntoView({ block: 'start', behavior: 'auto' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+  function toggleFav() {
+    if (!CUR) return;
+    if (S.fav[CUR.n]) { delete S.fav[CUR.n]; toast('已取消收藏'); }
+    else { S.fav[CUR.n] = 1; toast('已收藏 · 可在“我的收藏”中重练'); }
+    save(true); markFav();
+    if (S.mode === 'fav') { LIST = favNums(); if (IDX >= LIST.length) IDX = Math.max(0, LIST.length - 1); render(); }
+  }
+
+  /* ================= mode sheet ================= */
+  function openSheet(id) {
+    document.querySelectorAll('.sheet').forEach(function (s) { s.classList.remove('show'); });
+    $('mask').classList.add('show');
+    if (id) $(id).classList.add('show');
+  }
+  function closeSheets() {
+    document.querySelectorAll('.sheet').forEach(function (s) { s.classList.remove('show'); });
+    $('mask').classList.remove('show');
+  }
+  function renderModeSheet() {
+    var wrap = $('modeList');
+    wrap.innerHTML = '';
+    MODES.forEach(function (m) {
+      var nums = buildList(m.id, true).length;
+      var b = el('button', 'item' + (S.mode === m.id ? ' cur' : ''));
+      b.type = 'button';
+      var t = el('div', 't', m.name);
+      var d = el('div', 'd', m.desc);
+      t.appendChild(d);
+      b.appendChild(t);
+      b.appendChild(el('div', 'r', nums + ' 题'));
+      b.addEventListener('click', function () {
+        S.mode = m.id;
+        if (m.id === 'rand') { S.order.rand = null; IDX = 0; }
+        LIST = buildList(m.id, false);
+        IDX = m.id === 'rand' ? 0 : clamp(S.pos[m.id] || 0, 0, Math.max(0, LIST.length - 1));
+        save(true); closeSheets(); render();
+        $('hTitle').textContent = '民航维修英语刷题 · ' + m.name;
+      });
+      wrap.appendChild(b);
+    });
+  }
+
+  /* ================= stats sheet ================= */
+  function renderStats() {
+    var at = attempts(), ac = answeredCount(), wn = wrongNums().length, fn = favNums().length;
+    var g = $('statGrid');
+    g.innerHTML = '';
+    [['已答题目', ac + ' / ' + TOTAL], ['正确率', (at.t ? Math.round(at.c / at.t * 100) : 0) + '%'], ['总答题次数', at.t],
+     ['答错次数', at.t - at.c], ['错题本', wn], ['收藏', fn]].forEach(function (x) {
+      var d = el('div', 'stat');
+      d.appendChild(el('b', '', String(x[1])));
+      d.appendChild(el('span', '', x[0]));
+      g.appendChild(d);
+    });
+    var l = $('statList');
+    l.innerHTML = '';
+    var rows = [
+      ['按题号顺序', '继续上次位置 · 第 ' + ((S.pos.seq || 0) + 1) + ' 题', function () { jumpSeq((S.pos.seq || 0) + 1); }],
+      ['未做题目', (TOTAL - ac) + ' 题未练习', function () { setMode('unseen'); }],
+      ['错题重练', wn + ' 题待巩固', function () { setMode('wrong'); }],
+      ['我的收藏', fn + ' 题', function () { setMode('fav'); }]
+    ];
+    rows.forEach(function (r) {
+      var b = el('button', 'item');
+      b.type = 'button';
+      var t = el('div', 't', r[0]); t.appendChild(el('div', 'd', r[1]));
+      b.appendChild(t); b.appendChild(el('div', 'r', '›'));
+      b.addEventListener('click', function () { closeSheets(); r[2](); });
+      l.appendChild(b);
+    });
+  }
+  function setMode(id) {
+    S.mode = id;
+    LIST = buildList(id, false);
+    IDX = id === 'rand' ? 0 : clamp(S.pos[id] || 0, 0, Math.max(0, LIST.length - 1));
+    save(true); render();
+    $('hTitle').textContent = '民航维修英语刷题 · ' + modeName(id);
+  }
+  function jumpSeq(no) {
+    if (S.mode !== 'seq') setMode('seq');
+    var at = LIST.indexOf(clamp(no, 1, TOTAL));
+    if (at < 0) at = clamp(no, 1, TOTAL) - 1;
+    IDX = at; persistPos(); render(); window.scrollTo(0, 0);
+  }
+
+  /* ================= search ================= */
+  function runSearch(q) {
+    var res = $('searchRes');
+    res.innerHTML = '';
+    var kw = String(q || '').trim().toLowerCase();
+    if (!kw) return;
+    var hits = [], i;
+    for (i = 0; i < QS.length && hits.length < 80; i++) {
+      var x = QS[i];
+      if (String(x.n) === kw) { hits.unshift(x); continue; }
+      var hay = (x.stem + ' ' + x.opts.join(' ')).toLowerCase();
+      if (hay.indexOf(kw) >= 0) hits.push(x);
+    }
+    if (!hits.length) { res.appendChild(el('div', 'empty', '没有找到包含该关键词的题目')); return; }
+    hits.slice(0, 60).forEach(function (x) {
+      var b = el('button', 'item');
+      b.type = 'button';
+      var t = el('div', 't', '#' + x.n + '　' + x.stem.slice(0, 60));
+      b.appendChild(t);
+      var at = LIST.indexOf(x.n);
+      b.appendChild(el('div', 'r', at >= 0 ? '第' + (at + 1) + '位' : '跳转'));
+      b.addEventListener('click', function () {
+        closeSheets();
+        var idx = LIST.indexOf(x.n);
+        if (idx >= 0) { IDX = idx; persistPos(); render(); window.scrollTo(0, 0); }
+        else jumpSeq(x.n);
+      });
+      res.appendChild(b);
+    });
+  }
+
+  /* ================= settings ================= */
+  function applySettings() {
+    document.documentElement.style.setProperty('--fs', S.set.fs + 'px');
+    $('fsVal').textContent = S.set.fs;
+    var html = document.documentElement;
+    if (S.set.dark === 'on') { html.classList.add('dark'); html.classList.remove('light'); }
+    else if (S.set.dark === 'off') { html.classList.add('light'); html.classList.remove('dark'); }
+    else { html.classList.remove('dark'); html.classList.remove('light'); }
+    $('swDark').classList.toggle('on', S.set.dark === 'on');
+    $('swShuffle').classList.toggle('on', !!S.set.shuffle);
+    $('swAuto').classList.toggle('on', !!S.set.autoNext);
+    $('swVib').classList.toggle('on', !!S.set.vib);
+    $('swSwipe').classList.toggle('on', !!S.set.swipe);
+  }
+
+  /* ================= events ================= */
+  function bind() {
+    $('btnPrev').addEventListener('click', function () { go(-1); });
+    $('btnNext').addEventListener('click', function () { go(1); });
+    $('btnFav').addEventListener('click', toggleFav);
+    $('btnJump').addEventListener('click', function () { openSheet('sheetJump'); $('jumpInput').value = ''; setTimeout(function () { $('jumpInput').focus(); }, 120); });
+    $('btnMode').addEventListener('click', function () { renderModeSheet(); openSheet('sheetMode'); });
+    $('btnStats').addEventListener('click', function () { renderStats(); openSheet('sheetStats'); });
+    $('btnSet').addEventListener('click', function () { applySettings(); openSheet('sheetSet'); });
+    $('btnSearch').addEventListener('click', function () { openSheet('sheetSearch'); setTimeout(function () { $('searchInput').focus(); }, 120); });
+    $('mask').addEventListener('click', closeSheets);
+    $('jumpGo').addEventListener('click', function () {
+      var v = parseInt($('jumpInput').value, 10);
+      if (!v || v < 1 || v > TOTAL) { toast('请输入 1 - ' + TOTAL + ' 之间的题号'); return; }
+      closeSheets(); jumpSeq(v);
+    });
+    $('jumpInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('jumpGo').click(); });
+    var sIn = $('searchInput');
+    var sT = 0;
+    sIn.addEventListener('input', function () { clearTimeout(sT); sT = setTimeout(function () { runSearch(sIn.value); }, 180); });
+    $('btnToWrong').addEventListener('click', function () { closeSheets(); setMode('wrong'); });
+
+    $('fsMinus').addEventListener('click', function () { S.set.fs = clamp(S.set.fs - 1, 14, 24); applySettings(); save(); render(); });
+    $('fsPlus').addEventListener('click', function () { S.set.fs = clamp(S.set.fs + 1, 14, 24); applySettings(); save(); render(); });
+    $('swDark').addEventListener('click', function () { S.set.dark = S.set.dark === 'on' ? 'off' : 'on'; applySettings(); save(); });
+    $('swShuffle').addEventListener('click', function () { S.set.shuffle = !S.set.shuffle; applySettings(); save(); render(); });
+    $('swAuto').addEventListener('click', function () { S.set.autoNext = !S.set.autoNext; applySettings(); save(); });
+    $('swVib').addEventListener('click', function () { S.set.vib = !S.set.vib; applySettings(); save(); });
+    $('swSwipe').addEventListener('click', function () { S.set.swipe = !S.set.swipe; applySettings(); save(); });
+
+    $('btnExport').addEventListener('click', function () {
+      var txt = JSON.stringify({ rec: S.rec, fav: S.fav, pos: S.pos });
+      var ok = false;
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt); ok = true; } } catch (e) {}
+      if (!ok) window.prompt('复制下面的进度备份保存好：', txt);
+      else toast('进度已复制到剪贴板', 2200);
+    });
+    $('btnImport').addEventListener('click', function () {
+      var txt = window.prompt('粘贴进度备份内容：');
+      if (!txt) return;
+      try {
+        var o = JSON.parse(txt);
+        if (o.rec) S.rec = o.rec;
+        if (o.fav) S.fav = o.fav;
+        if (o.pos) for (var k in o.pos) S.pos[k] = o.pos[k] || 0;
+        save(true); SETUP_RELOAD();
+        toast('进度已恢复', 2200);
+      } catch (e) { toast('内容格式不正确'); }
+    });
+    $('btnReset').addEventListener('click', function () {
+      if (!window.confirm('确定清空所有做题记录、错题和收藏吗？此操作不可恢复。')) return;
+      S.rec = {}; S.fav = {}; S.pos = { seq: 0, rand: 0, wrong: 0, fav: 0, unseen: 0 };
+      save(true); closeSheets(); IDX = 0; LIST = buildList(S.mode, false); render();
+      toast('已清空');
+    });
+
+    // keyboard
+    document.addEventListener('keydown', function (e) {
+      if (e.target && /input|textarea/i.test(e.target.tagName)) return;
+      var k = e.key.toLowerCase();
+      if (k === 'arrowright' || k === 'd') { go(1); }
+      else if (k === 'arrowleft' || k === 'a') { go(-1); }
+      else if (k === '1' || k === '2' || k === '3') {
+        var btns = $('qOpts').children; var i = +k - 1;
+        if (btns[i] && !ANSWERED) btns[i].click();
+      }
+      else if (k === 'f') toggleFav();
+      else if (k === 'escape') closeSheets();
+    });
+
+    // swipe
+    var sx = 0, sy = 0, tracking = false;
+    var main = document.querySelector('main');
+    main.addEventListener('touchstart', function (e) {
+      if (!S.set.swipe || e.touches.length !== 1) return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true;
+    }, { passive: true });
+    main.addEventListener('touchend', function (e) {
+      if (!tracking) return; tracking = false;
+      var t = e.changedTouches[0];
+      var dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.8) { go(dx < 0 ? 1 : -1); }
+    }, { passive: true });
+  }
+  function SETUP_RELOAD() {
+    LIST = buildList(S.mode, false);
+    IDX = clamp(S.pos[S.mode] || 0, 0, Math.max(0, LIST.length - 1));
+    render();
+  }
+
+  /* ================= boot ================= */
+  function boot() {
+    load();
+    applySettings();
+    $('hTitle').textContent = '民航维修英语刷题 · ' + modeName(S.mode);
+    LIST = buildList(S.mode, true);
+    IDX = clamp(S.pos[S.mode] || 0, 0, Math.max(0, LIST.length - 1));
+    bind();
+    render();
+    window.addEventListener('pagehide', function () { flush(); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); });
+  }
+
+  /* ================= self test ================= */
+  function selftest() {
+    var out = [], fails = 0;
+    function ok(cond, msg) { out.push((cond ? 'PASS  ' : 'FAIL  ') + msg); if (!cond) fails++; }
+    ok(TOTAL === 3520, 'question count = ' + TOTAL);
+    var nums = QS.map(function (q) { return q.n; });
+    var seqOk = nums.every(function (v, i) { return v === i + 1; });
+    ok(seqOk, 'numbers strictly 1..3520');
+    ok(QS.every(function (q) { return q.stem && q.opts.every(function (o) { return o && o.length; }); }), 'no empty stem/option');
+    ok(QS.every(function (q) { return q.ans >= 0 && q.ans <= 2; }), 'all answers A/B/C');
+    var dist = [0, 0, 0]; QS.forEach(function (q) { dist[q.ans]++; });
+    ok(Math.min.apply(null, dist) > 800, 'answer distribution ' + dist.join('/'));
+    // answering flow
+    S.mode = 'seq'; LIST = buildList('seq', false); IDX = 0; render();
+    var q = BYNUM[LIST[0]];
+    var rightPos = SHOWN.indexOf(q.ans);
+    $('qOpts').children[rightPos].click();
+    ok(!!S.rec[q.n] && S.rec[q.n][2] === 1, 'correct answer recorded for #' + q.n);
+    ok($('qFb').classList.contains('good'), 'feedback shows good');
+    go(1);
+    ok(IDX === 1, 'advance to next question');
+    // wrong answer path
+    var q2 = BYNUM[LIST[1]];
+    var wrongPos = (SHOWN.indexOf(q2.ans) + 1) % 3;
+    $('qOpts').children[wrongPos].click();
+    ok(S.rec[q2.n][2] === 0, 'wrong answer recorded for #' + q2.n);
+    ok($('qFb').classList.contains('bad'), 'feedback shows bad');
+    ok(wrongNums().indexOf(q2.n) >= 0, 'wrong book contains #' + q2.n);
+    // fav
+    toggleFav();
+    ok(favNums().indexOf(q2.n) >= 0, 'favourite toggled');
+    S.mode = 'fav'; LIST = buildList('fav', false);
+    ok(LIST.indexOf(q2.n) >= 0, 'fav mode list contains it');
+    // shuffle determinism
+    var a = seededOrder(123).join(''), b = seededOrder(123).join('');
+    ok(a === b, 'seeded option order deterministic');
+    ok(seededOrder(7).slice().sort().join('') === '012', 'seeded order is a permutation');
+    // search
+    S.mode = 'seq'; LIST = buildList('seq', false); IDX = 0; render();
+    // jump
+    jumpSeq(1234);
+    ok(LIST[IDX] === 1234, 'jump to #1234');
+    // persistence round-trip
+    flush();
+    var raw = lsGet(KEY);
+    ok(!!raw && JSON.parse(raw).rec[q.n] != null, 'storage round-trip');
+    // reset
+    S.rec = {}; S.fav = {}; S.pos = { seq: 0, rand: 0, wrong: 0, fav: 0, unseen: 0 }; flush();
+    // restore UI to a clean state
+    LIST = buildList('seq', false); IDX = 0; render();
+    // layout metrics (mobile sanity)
+    try {
+      var vw = window.innerWidth, vh = window.innerHeight;
+      out.push('INFO  viewport ' + vw + 'x' + vh + '  scrollWidth=' + document.documentElement.scrollWidth);
+      ok(document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1, 'no horizontal overflow');
+      var opts = document.querySelectorAll('#qOpts .opt');
+      ok(opts.length === 3, 'three option buttons rendered');
+      var oh = Math.round(opts[0].getBoundingClientRect().height);
+      ok(oh >= 44, 'option tap target height ' + oh + 'px');
+      var nav = document.querySelector('nav').getBoundingClientRect();
+      ok(Math.abs(nav.bottom - vh) <= 2, 'bottom nav pinned to viewport bottom (bottom=' + Math.round(nav.bottom) + ')');
+      var stemR = document.getElementById('qStem').getBoundingClientRect();
+      ok(stemR.width > 200 && stemR.height > 12, 'stem box ' + Math.round(stemR.width) + 'x' + Math.round(stemR.height));
+      var cardR = document.getElementById('qcard').getBoundingClientRect();
+      ok(cardR.width <= vw, 'card fits viewport width (' + Math.round(cardR.width) + '<=' + vw + ')');
+    } catch (e) { out.push('INFO  layout check skipped: ' + e.message); }
+    // content variants
+    var noted = QS.filter(function (x) { return x.note; })[0];
+    if (noted) {
+      jumpSeq(noted.n);
+      ok(!$('qNote').hidden && $('qNote').textContent.indexOf('备注') === 0, 'note badge shown for #' + noted.n);
+    }
+    var zhQ = QS.filter(function (x) { return CJK.test(x.stem); })[0];
+    if (zhQ) {
+      jumpSeq(zhQ.n);
+      ok($('qType').textContent.indexOf('中') === 0, 'type chip shows 中 → 英 for #' + zhQ.n);
+      ok($('qOpts').children[0].className.indexOf('en') >= 0, 'options use English styling for #' + zhQ.n);
+      ok($('qStem').className.indexOf('en') < 0, 'stem uses Chinese styling for #' + zhQ.n);
+    }
+    var enQ = QS.filter(function (x) { return !CJK.test(x.stem); })[0];
+    if (enQ) {
+      jumpSeq(enQ.n);
+      ok($('qType').textContent.indexOf('英') === 0, 'type chip shows 英 → 中 for #' + enQ.n);
+    }
+    jumpSeq(1);
+    document.title = 'SELFTEST:' + (fails ? 'FAIL ' + fails : 'PASS') + ' ' + out.length;
+    var pre = $('selftest');
+    pre.hidden = false;
+    pre.textContent = out.join('\n') + '\n\nresult: ' + (fails ? fails + ' failed' : 'ALL PASS (' + out.length + ' checks)');
+    return fails;
+  }
+
+  try { boot(); } catch (e) {
+    document.body.innerHTML = '<pre style="padding:16px;color:#c00;white-space:pre-wrap">启动失败：' + (e && e.message) + '\n' + (e && e.stack) + '</pre>';
+  }
+  if (location.hash === '#selftest' || location.search.indexOf('selftest') >= 0) {
+    try { selftest(); } catch (e) { document.title = 'SELFTEST:ERROR'; $('selftest').hidden = false; $('selftest').textContent = 'selftest crashed: ' + e.message + '\n' + e.stack; }
+  }
+  window.__q = QS; window.__S = S;
+})();
+</script>
 </body>
 </html>
-
