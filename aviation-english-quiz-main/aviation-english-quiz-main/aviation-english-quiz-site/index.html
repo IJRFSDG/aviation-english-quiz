@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="dsh-design" content="web">
+<meta name="theme-color" content="#0E0E10">
+<title>练习 · 维修英语</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="mp-page">
+  <section class="hero">
+    <div class="hero-top">
+      <span class="hero-kicker">今日目标</span>
+      <span class="streak">
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-flame-outline"></use></svg>
+        <span id="streakText">连续 6 天</span>
+      </span>
+    </div>
+    <div class="hero-mid">
+      <div>
+        <div class="hero-num"><b id="todayDone">28</b><span>/ <span id="todayGoal">40</span> 题</span></div>
+        <p class="hero-note" id="todayNote">还差 12 题完成今日目标</p>
+      </div>
+      <div class="ring" role="img" aria-label="今日目标完成 70%">
+        <svg viewBox="0 0 66 66" width="66" height="66" aria-hidden="true">
+          <circle cx="33" cy="33" r="28" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="5"/>
+          <circle id="ringBar" cx="33" cy="33" r="28" fill="none" stroke="#2FC7C0" stroke-width="5" stroke-linecap="round" stroke-dasharray="175.93" stroke-dashoffset="52.78"/>
+        </svg>
+        <span class="ring-label" id="ringPct">70%</span>
+      </div>
+    </div>
+    <a class="hero-cta" href="quiz.html">
+      <span>继续练习</span>
+      <span class="cta-sub" id="continueLabel">第 301 题</span>
+      <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-arrow-right-outline"></use></svg>
+    </a>
+  </section>
+
+  <section class="section">
+    <div class="sec-head">
+      <h2 class="sec-title">练习模式</h2>
+      <span class="sec-meta" id="bankMeta">3520 题 · 3 种题型</span>
+    </div>
+    <div class="mode-grid">
+      <a class="mode" id="modeSeqLink" href="quiz.html">
+        <span class="mode-ic"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-clipboard-outline"></use></svg></span>
+        <span class="mode-body">
+          <span class="mode-t">顺序练习</span>
+          <span class="mode-s" id="modeSeq">继续第 301 题</span>
+        </span>
+      </a>
+      <a class="mode" href="quiz.html?rand=1">
+        <span class="mode-ic accent"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-arrows-shuffle-outline"></use></svg></span>
+        <span class="mode-body">
+          <span class="mode-t">随机练习</span>
+          <span class="mode-s">打乱全部题目</span>
+        </span>
+      </a>
+      <a class="mode" href="wrong.html">
+        <span class="mode-ic warn"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-refresh-outline"></use></svg></span>
+        <span class="mode-body">
+          <span class="mode-t">错题重练</span>
+          <span class="mode-s" id="modeWrong">63 题待复习</span>
+        </span>
+      </a>
+      <a class="mode" href="quiz.html?fav=1">
+        <span class="mode-ic neutral"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-star-outline"></use></svg></span>
+        <span class="mode-body">
+          <span class="mode-t">我的收藏</span>
+          <span class="mode-s" id="modeFav">26 题</span>
+        </span>
+      </a>
+    </div>
+    <a class="mode-wide" href="#types" id="typeOpen">
+      <span class="mode-ic neutral"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-list-check-outline"></use></svg></span>
+      <span class="mode-body">
+        <span class="mode-t">题型专练</span>
+        <span class="mode-s">英译汉 20 · 汉译英 15 · 英英释义 15</span>
+      </span>
+      <svg class="icon chev" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
+    </a>
+    <a class="mode-wide" href="#range" id="rangeOpen">
+      <span class="mode-ic accent"><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-clock-outline"></use></svg></span>
+      <span class="mode-body">
+        <span class="mode-t">自选范围</span>
+        <span class="mode-s" id="rangeHint">手动圈定题号 · 1–3520</span>
+      </span>
+      <svg class="icon chev" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
+    </a>
+  </section>
+
+  <section class="progress-card">
+    <div class="progress-line"><span class="progress-num" id="progNum">372 <span>/ 3520 题</span></span><span class="progress-pct" id="progPct">11%</span></div>
+    <div class="bar"><i id="progBar" style="width:11%"></i></div>
+    <div class="progress-foot">
+      <span id="progLeft">还剩 3148 题</span>
+      <span id="progEta">按每天 40 题，还需 79 天</span>
+    </div>
+  </section>
+
+  <p class="home-foot">民用航空器维修人员执照 · 英语等级测试参考试题</p>
+</main>
+
+<div class="scrim" id="typeScrim"></div>
+<div class="sheet" id="typeSheet" role="dialog" aria-modal="true" aria-labelledby="typeSheetTitle">
+  <div class="grabber"></div>
+  <div class="sheet-head">
+    <h2 id="typeSheetTitle">题型专练</h2>
+    <span>每卷 50 题</span>
+  </div>
+  <div class="type-list">
+    <a class="type-item" href="quiz.html?type=en-zh">
+      <span class="type-ic">英汉</span>
+      <span class="type-main">
+        <b>英译汉</b>
+        <em>英文题干 · 中文释义</em>
+      </span>
+      <span class="type-side">
+        <b data-stat="en-zh">248 / 300</b>
+        <em>考 20 题</em>
+      </span>
+      <svg class="icon chev" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
+    </a>
+    <a class="type-item" href="quiz.html?type=zh-en">
+      <span class="type-ic">汉英</span>
+      <span class="type-main">
+        <b>汉译英</b>
+        <em>中文题干 · 英文表达</em>
+      </span>
+      <span class="type-side">
+        <b data-stat="zh-en">33 / 40</b>
+        <em>考 15 题</em>
+      </span>
+      <svg class="icon chev" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
+    </a>
+    <a class="type-item" href="quiz.html?type=en-en">
+      <span class="type-ic">英英</span>
+      <span class="type-main">
+        <b>英英释义</b>
+        <em>英文题干 · 同义转述</em>
+      </span>
+      <span class="type-side">
+        <b data-stat="en-en">28 / 32</b>
+        <em>考 15 题</em>
+      </span>
+      <svg class="icon chev" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg>
+    </a>
+  </div>
+  <p class="sheet-note">考试结构：英译汉 20 + 汉译英 15 + 英英释义 15 = 50 题</p>
+</div>
+
+<div class="scrim" id="rangeScrim"></div>
+<div class="sheet" id="rangeSheet" role="dialog" aria-modal="true" aria-labelledby="rangeTitle">
+  <div class="grabber"></div>
+  <div class="sheet-head">
+    <h2 id="rangeTitle">圈定练习范围</h2>
+    <span>共 <b id="rangeTotal">3520</b> 题</span>
+  </div>
+  <div class="range-fields">
+    <label class="range-field">
+      <span>起始题号</span>
+      <input id="rangeFrom" type="number" inputmode="numeric" min="1" max="3520" value="1">
+    </label>
+    <span class="range-dash">至</span>
+    <label class="range-field">
+      <span>结束题号</span>
+      <input id="rangeTo" type="number" inputmode="numeric" min="1" max="3520" value="100">
+    </label>
+    <button type="button" class="range-add" id="rangeAdd">添加</button>
+  </div>
+  <div class="range-segs" id="rangeList" aria-live="polite"></div>
+  <div class="range-saved-head">
+    <span>常用范围</span>
+    <button type="button" id="rangeSave">+ 保存当前范围</button>
+  </div>
+  <div class="range-saved-list" id="rangeSavedList"></div>
+  <div class="range-quick" id="rangeQuick">
+    <button type="button" data-from="1" data-to="100">1–100</button>
+    <button type="button" data-from="101" data-to="200">101–200</button>
+    <button type="button" data-from="201" data-to="300">201–300</button>
+    <button type="button" data-from="501" data-to="600">501–600</button>
+    <button type="button" data-from="1" data-to="3520">全部</button>
+  </div>
+  <p class="range-preview" id="rangePreview">已选 1 段 · 共 100 题 · 已答 0 题 <button type="button" class="range-restart" id="rangeRestart">从头</button></p>
+  <a class="btn-primary range-go" id="rangeGo" href="quiz.html?r=1-100&amp;retry=1">开始练习 · 100 题</a>
+</div>
+
+
+<nav class="mp-tabbar" aria-label="主导航">
+  <a class="on" href="index.html" aria-current="page">
+    <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-pencil-outline"></use></svg>
+    <span>练习</span>
+  </a>
+  <a href="wrong.html">
+    <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-bookmark-outline"></use></svg>
+    <span>错题</span>
+  </a>
+  <a href="stats.html">
+    <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-chart-bar-outline"></use></svg>
+    <span>统计</span>
+  </a>
+  <a href="me.html">
+    <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-user-outline"></use></svg>
+    <span>我的</span>
+  </a>
+</nav>
+<script src="data/questions.js"></script><script src="js/app.js"></script><script src="js/live.js"></script>
+</body>
+</html>
+
