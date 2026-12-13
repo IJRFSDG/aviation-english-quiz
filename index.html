@@ -2546,9 +2546,117 @@ html { zoom: clamp(0.85, calc(100vw / 375px), 1.18); }
 .range-preset-main b { width: 100%; }
 
 .route[hidden]{display:none !important;}
+
+/* 密码门 */
+body.gate-locked { overflow: hidden; }
+#gate {
+  position: fixed; inset: 0; z-index: 9999;
+  display: grid; place-items: center; padding: 24px;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(201,168,106,.18), transparent 62%),
+    #0b0b0d;
+  transition: opacity .28s ease, visibility .28s ease;
+}
+#gate.is-open { opacity: 0; visibility: hidden; pointer-events: none; }
+.gate-card {
+  width: 100%; max-width: 340px;
+  padding: 30px 24px 24px;
+  background: linear-gradient(180deg, #19191c, #121214);
+  border: 1px solid rgba(201,168,106,.22);
+  border-radius: 22px;
+  box-shadow: 0 28px 70px rgba(0,0,0,.6);
+  text-align: center;
+}
+.gate-mark {
+  width: 58px; height: 58px; margin: 0 auto 18px;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #d8bb82, #b9975a);
+  color: #17140e;
+  font: 800 26px/58px "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  box-shadow: 0 10px 26px rgba(201,168,106,.22);
+}
+.gate-card h1 {
+  margin: 0; color: var(--text, #f2efe9);
+  font-size: 21px; font-weight: 700; letter-spacing: .5px;
+}
+.gate-sub {
+  margin: 8px 0 22px; color: var(--muted, #a19c93);
+  font-size: 13px;
+}
+.gate-field {
+  display: flex; align-items: center; gap: 8px;
+  height: 54px; padding: 0 8px 0 16px;
+  background: #0e0e10;
+  border: 1px solid #2c2c30;
+  border-radius: 14px;
+  transition: border-color .2s, box-shadow .2s;
+}
+.gate-field:focus-within {
+  border-color: rgba(201,168,106,.65);
+  box-shadow: 0 0 0 3px rgba(201,168,106,.12);
+}
+.gate-field input {
+  flex: 1; min-width: 0; height: 100%;
+  border: 0; outline: 0; background: transparent;
+  color: #f2efe9; font: 600 18px/1.2 "Noto Sans SC", "PingFang SC", sans-serif;
+  letter-spacing: 2px;
+}
+.gate-field input::placeholder { color: #5c5c63; letter-spacing: 0; font-weight: 400; }
+.gate-eye {
+  width: 40px; height: 40px; flex: none;
+  border: 0; border-radius: 10px; background: transparent;
+  color: #a19c93; font-size: 12px; cursor: pointer;
+}
+.gate-eye:active { background: #242428; }
+.gate-err {
+  min-height: 18px; margin: 10px 0 4px;
+  color: #ff8f8f; font-size: 12px;
+}
+.gate-btn {
+  width: 100%; height: 52px; margin-top: 10px;
+  border: 0; border-radius: 14px;
+  background: linear-gradient(180deg, #d8bb82, #c4a367);
+  color: #17140e; font: 700 16px/52px "Noto Sans SC", "PingFang SC", sans-serif;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(201,168,106,.2);
+}
+.gate-btn:active { transform: translateY(1px); }
+.gate-foot {
+  margin: 18px 0 0; color: #6f6a62; font-size: 11px;
+}
+.gate-shake { animation: gateShake .36s ease; }
+@keyframes gateShake {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-3px); }
+}
+@media (max-height: 560px) {
+  .gate-card { padding: 22px 20px 18px; }
+  .gate-mark { width: 48px; height: 48px; line-height: 48px; margin-bottom: 12px; }
+  .gate-sub { margin-bottom: 16px; }
+}
+
+#gate .gate-field{height:54px;min-height:54px;}
+#gate .gate-field input{height:52px;line-height:52px;padding:0;font-size:17px;}
+#gate .gate-btn{display:block;text-align:center;padding:0;line-height:52px;}
 </style>
 </head>
 <body>
+<div id="gate" role="dialog" aria-modal="true" aria-label="输入访问密码">
+  <div class="gate-card" id="gateCard">
+    <div class="gate-mark">M</div>
+    <h1>维修英语</h1>
+    <p class="gate-sub">请输入访问密码后开始练习</p>
+    <div class="gate-field">
+      <input id="gateInput" type="password" inputmode="numeric" autocomplete="off" placeholder="访问密码" aria-label="访问密码">
+      <button class="gate-eye" id="gateEye" type="button" aria-label="显示密码">显示</button>
+    </div>
+    <p class="gate-err" id="gateErr" role="alert"></p>
+    <button class="gate-btn" id="gateBtn" type="button">进入题库</button>
+    <p class="gate-foot">个人学习用 · 3,520 题 · 三种题型</p>
+  </div>
+</div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" style="display:none" aria-hidden="true"><symbol id="ic-tabler-pencil-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/></symbol>
 <symbol id="ic-tabler-bookmark-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4"/></symbol>
 <symbol id="ic-tabler-chart-bar-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6"/><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10"/><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14"/><path d="M4 20h14"/></symbol>
@@ -4264,7 +4372,8 @@ html { zoom: clamp(0.85, calc(100vw / 375px), 1.18); }
       var answered = done + wrong;
       var label;
       if (mode === "range") {
-        var rs = segments.slice(0, 2).map(function (p) { return num(p[0]) + "–" + num(p[1]); }).join("、");
+        var rs = segments.slice(0, 2).map(function (p) { return
+ num(p[0]) + "–" + num(p[1]); }).join("、");
         if (segments.length > 2) rs += " 等" + segments.length + "段";
         label = "自选范围 " + rs;
       } else {
@@ -4355,6 +4464,64 @@ html { zoom: clamp(0.85, calc(100vw / 375px), 1.18); }
     location.hash = "#/" + routeName(href) + (query ? "?" + query : "");
     location.reload();
   });
+})();
+</script>
+
+<script>
+(function () {
+  var PASSWORD = "3520";
+  var gate = document.getElementById("gate");
+  var card = document.getElementById("gateCard");
+  var input = document.getElementById("gateInput");
+  var eye = document.getElementById("gateEye");
+  var err = document.getElementById("gateErr");
+  var btn = document.getElementById("gateBtn");
+  var KEY = "mve.gate.ok";
+
+  function unlocked() { try { return sessionStorage.getItem(KEY) === "1"; } catch (e) { return false; } }
+  function close() {
+    gate.classList.add("is-open");
+    document.body.classList.remove("gate-locked");
+    window.setTimeout(function () {
+      if (gate && gate.parentNode) gate.parentNode.removeChild(gate);
+      gate = null;
+    }, 320);
+  }
+  function fail() {
+    err.textContent = "密码不对，再试一次";
+    input.value = "";
+    input.focus();
+    card.classList.remove("gate-shake");
+    void card.offsetWidth;
+    card.classList.add("gate-shake");
+  }
+  function submit() {
+    if (input.value.trim() === PASSWORD) {
+      try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
+      err.textContent = "";
+      close();
+      return;
+    }
+    fail();
+  }
+
+  if (!gate) return;
+  if (unlocked()) {
+    if (gate.parentNode) gate.parentNode.removeChild(gate);
+    document.body.classList.remove("gate-locked");
+    return;
+  }
+  document.body.classList.add("gate-locked");
+  btn.addEventListener("click", submit);
+  input.addEventListener("keydown", function (e) { if (e.key === "Enter") submit(); });
+  eye.addEventListener("click", function () {
+    var show = input.type === "password";
+    input.type = show ? "text" : "password";
+    eye.textContent = show ? "隐藏" : "显示";
+    eye.setAttribute("aria-label", show ? "隐藏密码" : "显示密码");
+    input.focus();
+  });
+  window.setTimeout(function () { input.focus(); }, 120);
 })();
 </script>
 </body>
