@@ -1,0 +1,78 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="dsh-design" content="web">
+<meta name="theme-color" content="#0E0E10">
+<title>统计 · 维修英语</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="mp-page">
+  <section class="stat-hero">
+    <div class="donut" role="img" aria-label="总正确率 83%">
+      <svg viewBox="0 0 92 92" aria-hidden="true">
+        <circle cx="46" cy="46" r="40" fill="none" stroke="var(--surface-2)" stroke-width="9"/>
+        <circle id="donutBar" cx="46" cy="46" r="40" fill="none" stroke="var(--primary)" stroke-width="9" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="42.7"/>
+      </svg>
+      <div class="donut-label"><b id="donutPct">83%</b><span>总正确率</span></div>
+    </div>
+    <div class="stat-main">
+      <div class="stat-label">累计答题</div>
+      <div class="stat-row"><b id="answeredNum">372</b><span>/ <span id="totalNum">3520</span> 题</span></div>
+      <div class="stat-sub" id="statSub">答对 309 题 · 错 63 题</div>
+      <span class="stat-chip" id="statChip">较上周 +4.2%</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">近 7 天练习</h2>
+      <span class="card-meta" id="weekTotal">共 156 题</span>
+    </div>
+    <div class="bars" id="bars"><div class="bar-col"><span class="v">18</span><span class="b" style="height:36px"></span></div><div class="bar-col"><span class="v">26</span><span class="b" style="height:52px"></span></div><div class="bar-col"><span class="v">14</span><span class="b" style="height:28px"></span></div><div class="bar-col"><span class="v">32</span><span class="b" style="height:64px"></span></div><div class="bar-col"><span class="v">22</span><span class="b" style="height:44px"></span></div><div class="bar-col"><span class="v">16</span><span class="b" style="height:32px"></span></div><div class="bar-col today"><span class="v">28</span><span class="b" style="height:56px"></span></div></div>
+    <div class="bar-x" id="barX"><span class="">四</span><span class="">五</span><span class="">六</span><span class="">日</span><span class="">一</span><span class="">二</span><span class="today">今</span></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">分题型正确率</h2>
+      <span class="card-meta">每卷 50 题</span>
+    </div>
+    <div id="typeRows"><div class="type-row"><div class="type-line"><span class="type-name">英译汉<em class="type-exam">考 20</em></span><span class="type-num"><b>83%</b> · <span>248 / 300</span></span></div><div class="type-bar"><i style="width:83%"></i></div></div><div class="type-row"><div class="type-line"><span class="type-name">汉译英<em class="type-exam">考 15</em></span><span class="type-num"><b>83%</b> · <span>33 / 40</span></span></div><div class="type-bar"><i style="width:83%"></i></div></div><div class="type-row"><div class="type-line"><span class="type-name">英英释义<em class="type-exam">考 15</em></span><span class="type-num"><b>88%</b> · <span>28 / 32</span></span></div><div class="type-bar"><i style="width:88%"></i></div></div></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">最需要复习</h2>
+      <a class="card-meta" href="wrong.html">全部错题 ›</a>
+    </div>
+    <div id="weakList"><a class="weak-row" href="quiz.html?q=177"><span class="weak-id">#177</span><span class="weak-stem">Do the related troubleshooting proc…</span><span class="weak-n">错 3 次</span><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg></a><a class="weak-row" href="quiz.html?q=24"><span class="weak-id">#24</span><span class="weak-stem">The computer controls compressor ai…</span><span class="weak-n">错 3 次</span><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg></a><a class="weak-row" href="quiz.html?q=189"><span class="weak-id">#189</span><span class="weak-stem">If you think that snow will fall, m…</span><span class="weak-n">错 3 次</span><svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-chevron-right-outline"></use></svg></a></div>
+  </section>
+
+  <p class="stat-foot" id="statFoot">统计口径：3520 题 · 已答 372 题</p>
+</main>
+
+<nav class="mp-tabbar" aria-label="主导航">
+  <a href="index.html">
+    <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-pencil-outline"></use></svg>
+    <span>练习</span>
+  </a>
+  <a href="wrong.html">
+    <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-bookmark-outline"></use></svg>
+    <span>错题</span>
+  </a>
+  <a class="on" href="stats.html" aria-current="page">
+    <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-chart-bar-outline"></use></svg>
+    <span>统计</span>
+  </a>
+  <a href="me.html">
+    <svg class="icon" aria-hidden="true"><use href="icons.svg#ic-tabler-user-outline"></use></svg>
+    <span>我的</span>
+  </a>
+</nav>
+<script src="data/questions.js"></script><script src="js/app.js"></script><script src="js/live.js"></script>
+</body>
+</html>
